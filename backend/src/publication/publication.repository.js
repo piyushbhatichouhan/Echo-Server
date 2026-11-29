@@ -6,7 +6,8 @@ const getProjectDomain = async (projectId) => {
     SELECT *
     FROM project_domains
     WHERE project_id = $1
-    ORDER BY created_at ASC
+      AND (is_primary = TRUE OR is_custom = FALSE)
+    ORDER BY is_primary DESC, created_at ASC
     LIMIT 1
     `,
     [projectId],

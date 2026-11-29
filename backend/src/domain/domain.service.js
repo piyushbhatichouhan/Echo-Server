@@ -3,6 +3,7 @@ const { pool } = require("../config/database");
 const projectRepository = require("../repositories/project.repository");
 const userRepository = require("../repositories/user.repository");
 const sslService = require("../services/ssl.service");
+const routerClient = require("../routing/router.client");
 const { buildHostname } = require("./hostname.generator");
 const RESERVED = require("./reserved.hostnames");
 
@@ -135,6 +136,9 @@ const addCustomDomain = async (projectId, rawHostname) => {
 
   const domain = rows[0];
 
+  // Invalidate edge router cache immediately so negative-cached entries clear
+  routerClient.invalidateCache(hostname).catch(() => {});
+
   // Automated Zero-Config SSL provisioning in background
   try {
     sslService.provisionCertificate(hostname).catch((err) => {
@@ -180,6 +184,8 @@ const deleteCustomDomain = async (projectId, domainId) => {
   }
 
   await pool.query(`DELETE FROM project_domains WHERE id = $1`, [domainId]);
+
+  routerClient.invalidateCache(domain.hostname).catch(() => {});
 
   // Clean up certificates
   try {

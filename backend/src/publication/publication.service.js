@@ -20,6 +20,18 @@ const getProjectListeningPort = async (projectId) => {
   );
 };
 
+const getProjectRunningContainerName = async (projectId) => {
+  try {
+    const deploymentRes = await pool.query(
+      `SELECT container_name FROM deployments WHERE project_id = $1 AND status = 'running' ORDER BY updated_at DESC, created_at DESC LIMIT 1`,
+      [projectId],
+    );
+    return deploymentRes.rows[0]?.container_name || null;
+  } catch {
+    return null;
+  }
+};
+
 
 /**
  * Checks if a requested custom subdomain is available for the given user.
@@ -160,27 +172,30 @@ const publishProject = async (projectId, ownerId, options = {}) => {
   );
 
   const port = await getProjectListeningPort(projectId);
+  const containerName = await getProjectRunningContainerName(projectId);
 
-  // Wire reverse proxy route in NPM
+  publication =
+    (await publicationRepository.updateProjectDomain(publication.id, {
+      publication_status: "active",
+      verification_status: "verified",
+    })) || publication;
+
+  // Wire reverse proxy route in Echo Router (and legacy NPM only if explicitly enabled)
   try {
     await routingService.publish({
       projectId,
       hostname: publication.hostname,
       port,
+      containerName,
     });
   } catch (err) {
     console.warn(`[Publication] Routing proxy warning for ${hostname}:`, err.message);
   }
 
-  await publicationRepository.updateProjectDomain(publication.id, {
-    publication_status: "active",
-    verification_status: "verified",
-  });
-
   // Zero-Config HTTPS: Provision SSL/TLS certificate automatically
   try {
     const sslService = require("../services/ssl.service");
-    sslService.provisionCertificate(hostname).catch((err) => {
+    sslService.provisionCertificate(publication.hostname).catch((err) => {
       console.warn("[Publication] Automated SSL provisioning background warning:", err.message);
     });
   } catch (_) {}
@@ -203,7 +218,7 @@ const unpublishProject = async (projectId, ownerId) => {
     throw new Error("Project is not published.");
   }
 
-  // Remove reverse proxy route from NPM
+  // Remove reverse proxy route from Echo Router (and legacy NPM if enabled)
   try {
     await routingService.unpublish({ projectId });
   } catch (err) {
@@ -229,17 +244,14 @@ const republishProject = async (projectId, ownerId = null) => {
   }
 
   const port = await getProjectListeningPort(projectId);
+  const containerName = await getProjectRunningContainerName(projectId);
 
-  let containerName = null;
-  try {
-    const deploymentRes = await pool.query(
-      `SELECT container_name FROM deployments WHERE project_id = $1 AND status = 'running' ORDER BY updated_at DESC, created_at DESC LIMIT 1`,
-      [projectId],
-    );
-    containerName = deploymentRes.rows[0]?.container_name || null;
-  } catch {}
+  await publicationRepository.updateProjectDomain(publication.id, {
+    publication_status: "active",
+    verification_status: "verified",
+  });
 
-  // Refresh reverse proxy route in NPM
+  // Refresh reverse proxy route in Echo Router (including any attached custom domains)
   try {
     await routingService.publish({
       projectId,
@@ -247,6 +259,15 @@ const republishProject = async (projectId, ownerId = null) => {
       port,
       containerName,
     });
+
+    const allDomains = await publicationRepository.listProjectDomains(projectId);
+    const extraHostnames = allDomains
+      .map((d) => d.hostname)
+      .filter((h) => h && h !== publication.hostname);
+    if (extraHostnames.length > 0) {
+      const routerClient = require("../routing/router.client");
+      await routerClient.invalidateCache(extraHostnames);
+    }
   } catch (err) {
     console.warn(
       `[Publication] Routing refresh warning for ${publication.hostname}:`,
@@ -254,15 +275,10 @@ const republishProject = async (projectId, ownerId = null) => {
     );
   }
 
-  await publicationRepository.updateProjectDomain(publication.id, {
-    publication_status: "active",
-    verification_status: "verified",
-  });
-
   // Zero-Config HTTPS: Provision SSL/TLS certificate automatically
   try {
     const sslService = require("../services/ssl.service");
-    sslService.provisionCertificate(hostname).catch((err) => {
+    sslService.provisionCertificate(publication.hostname).catch((err) => {
       console.warn("[Publication] Automated SSL provisioning background warning:", err.message);
     });
   } catch (_) {}
@@ -393,33 +409,9 @@ const updateSubdomain = async (projectId, ownerId, options = {}) => {
 
   const oldHostname = publication.hostname;
   const port = await getProjectListeningPort(projectId);
+  const containerName = await getProjectRunningContainerName(projectId);
 
-  // 1. Remove old route from NPM reverse proxy
-  try {
-    const npmRepository = require("../routing/npm.repository");
-    await npmRepository.removeHost({ hostname: oldHostname });
-  } catch (err) {
-    console.warn(
-      `[Publication] Warning removing old proxy host ${oldHostname}:`,
-      err.message,
-    );
-  }
-
-  // 2. Publish new route in NPM reverse proxy
-  try {
-    await routingService.publish({
-      projectId,
-      hostname: targetHostname,
-      port,
-    });
-  } catch (err) {
-    console.warn(
-      `[Publication] Warning creating new proxy host ${targetHostname}:`,
-      err.message,
-    );
-  }
-
-  // 3. Update database record in project_domains
+  // 1. Update database record in project_domains before invalidating router cache
   const updatedPublication = await publicationRepository.updateProjectDomain(
     publication.id,
     {
@@ -430,6 +422,39 @@ const updateSubdomain = async (projectId, ownerId, options = {}) => {
       verification_status: "verified",
     },
   );
+
+  // 2. Remove old route from Echo Router cache (and legacy NPM if enabled)
+  try {
+    await routingService.invalidateHost(oldHostname);
+  } catch (err) {
+    console.warn(
+      `[Publication] Warning removing old proxy host ${oldHostname}:`,
+      err.message,
+    );
+  }
+
+  // 3. Publish new route in Echo Router (and legacy NPM if enabled)
+  try {
+    await routingService.publish({
+      projectId,
+      hostname: targetHostname,
+      port,
+      containerName,
+    });
+  } catch (err) {
+    console.warn(
+      `[Publication] Warning creating new proxy host ${targetHostname}:`,
+      err.message,
+    );
+  }
+
+  // 4. Provision SSL/TLS certificate for the updated hostname
+  try {
+    const sslService = require("../services/ssl.service");
+    sslService.provisionCertificate(targetHostname).catch((err) => {
+      console.warn("[Publication] Automated SSL provisioning background warning:", err.message);
+    });
+  } catch (_) {}
 
   return updatedPublication;
 };

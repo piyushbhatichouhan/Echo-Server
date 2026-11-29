@@ -27,6 +27,7 @@ services:
 
     environment:
       - DOCKER_NETWORK=echo-network
+      - ROUTER_URL=http://echo-router:8080
       - SERVER_PUBLIC_IP=${SERVER_PUBLIC_IP:-}
 
     depends_on:

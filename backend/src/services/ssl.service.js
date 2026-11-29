@@ -1,6 +1,6 @@
 const { pool } = require("../config/database");
 const { generateCertificate } = require("./ssl/cert.generator");
-const axios = require("axios");
+const routerClient = require("../routing/router.client");
 
 /**
  * Provisions or renews an SSL/TLS certificate for the given hostname.
@@ -75,10 +75,7 @@ const provisionCertificate = async (hostname) => {
   }
 
   // 5. Invalidate edge router cache if router is reachable
-  const routerPort = process.env.ROUTER_PORT || 8080;
-  axios
-    .post(`http://127.0.0.1:${routerPort}/_cache/invalidate`, { hostname: safeHostname }, { timeout: 1500 })
-    .catch(() => {});
+  routerClient.invalidateCache(safeHostname).catch(() => {});
 
   console.log(`[SSL] Successfully issued SSL/TLS certificate for ${safeHostname} (Expires: ${expiresAt.toISOString()})`);
 
