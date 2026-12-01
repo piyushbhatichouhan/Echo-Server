@@ -186,7 +186,7 @@ CMD ["nginx", "-g", "daemon off;"]
   return `
 FROM nginx:alpine
 
-RUN echo 'server { listen 80; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } location ~* \\.(?:css|js|mjs|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|wasm|json)$ { expires 1y; add_header Cache-Control "public, no-transform"; try_files $uri =404; } }' > /etc/nginx/conf.d/default.conf \\
+RUN echo 'server { listen 80; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } location ~* \.(?:css|js|mjs|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|wasm|json|mp3|wav|ogg|m4a)$ { expires 1y; add_header Cache-Control "public, no-transform"; try_files $uri =404; } }' > /etc/nginx/conf.d/default.conf \
     && rm -rf /usr/share/nginx/html/*
 
 COPY ${sourceDir}/ /usr/share/nginx/html/
