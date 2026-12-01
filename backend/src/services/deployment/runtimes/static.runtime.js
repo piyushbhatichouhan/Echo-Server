@@ -161,7 +161,7 @@ RUN if [ ! -d "/app/${resolvedOutputPath}" ]; then \\
 # Stage 2: Unified Static Nginx Server with SPA fallback & gzip
 FROM nginx:alpine
 
-RUN echo 'server { listen 80; server_name _; root /usr/share/nginx/html; index index.html; gzip on; gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript image/svg+xml; location / { try_files $uri $uri/ /index.html; } location ~* \\.(?:css|js|mjs|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|wasm|json|mp3|wav|ogg|m4a)$ { expires 1y; add_header Cache-Control "public, no-transform"; try_files $uri =404; } error_page 500 502 503 504 /50x.html; location = /50x.html { root /usr/share/nginx/html; } }' > /etc/nginx/conf.d/default.conf \
+RUN echo 'server { listen 80; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } location ~* \\.(?:css|js|mjs|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|wasm|json|mp3|wav|ogg|m4a)$ { expires 1y; add_header Cache-Control "public, no-transform"; try_files $uri =404; } }' > /etc/nginx/conf.d/default.conf \
     && rm -rf /usr/share/nginx/html/*
 
 COPY --from=builder /app/${resolvedOutputPath}/ /usr/share/nginx/html/
