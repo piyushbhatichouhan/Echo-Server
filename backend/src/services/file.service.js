@@ -98,7 +98,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
             mime_type = $4,
             file_size = $5,
             storage_path = $6,
-            is_directory = FALSE
+            is_directory = FALSE,
+            deleted_at = NULL
         WHERE id = $1
         RETURNING *
         `,
@@ -193,6 +194,7 @@ const getProjectFilesForBuild = async (projectId) => {
     FROM files
     WHERE project_id = $1
     AND is_directory = FALSE
+    AND deleted_at IS NULL
     `,
     [projectId],
   );

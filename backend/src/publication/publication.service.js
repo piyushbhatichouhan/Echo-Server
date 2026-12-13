@@ -268,6 +268,11 @@ const republishProject = async (projectId, ownerId = null) => {
       const routerClient = require("../routing/router.client");
       await routerClient.invalidateCache(extraHostnames);
     }
+
+    const cloudflareService = require("../services/cloudflare.service");
+    cloudflareService
+      .purgeHostnameCache([publication.hostname, ...extraHostnames])
+      .catch(() => {});
   } catch (err) {
     console.warn(
       `[Publication] Routing refresh warning for ${publication.hostname}:`,

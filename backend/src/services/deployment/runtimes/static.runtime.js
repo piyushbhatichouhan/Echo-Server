@@ -86,6 +86,34 @@ async function prepare(context) {
   context.settings.dockerfile = generateDockerfile(context);
 }
 
+/**
+ * Builds the Dockerfile RUN command that configures Nginx for static sites:
+ * - Revalidates un-hashed assets (`max-age=0, must-revalidate`) so edge CDNs
+ *   do not serve stale cached 200/404 responses across PoPs after redeploys
+ * - Returns 404 (not index.html) for missing static asset extensions
+ * - Registers audio/wav when absent from Alpine's default mime.types
+ */
+function buildStaticNginxSetupCommand() {
+  const staticExtPattern =
+    "\\.(?:css|js|mjs|svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|eot|wasm|json|mp3|wav|ogg|m4a|flac|aac|webm|mp4)$";
+  const serverBlock = [
+    "server {",
+    "listen 80;",
+    "server_name _;",
+    "root /usr/share/nginx/html;",
+    "index index.html;",
+    "location / { try_files $uri $uri/ /index.html; }",
+    `location ~* ${staticExtPattern} { expires off; add_header Cache-Control "public, max-age=0, must-revalidate"; try_files $uri =404; }`,
+    "}",
+  ].join(" ");
+
+  return [
+    `RUN echo '${serverBlock}' > /etc/nginx/conf.d/default.conf`,
+    `    && if ! grep -qw wav /etc/nginx/mime.types; then printf 'types {\\n    audio/wav wav;\\n}\\n' > /etc/nginx/conf.d/mime-wav.conf; fi`,
+    `    && rm -rf /usr/share/nginx/html/*`,
+  ].join(" \\\n");
+}
+
 function generateDockerfile(context) {
   const { settings, environment, hasPackageJson } = context;
   const rawOutput = (settings.output_directory || "").trim();
@@ -158,11 +186,10 @@ RUN if [ ! -d "/app/${resolvedOutputPath}" ]; then \\
       done; \\
     fi && mkdir -p /app/${resolvedOutputPath}
 
-# Stage 2: Unified Static Nginx Server with SPA fallback & gzip
+# Stage 2: Unified Static Nginx Server with SPA fallback & explicit 404 for assets
 FROM nginx:alpine
 
-RUN echo 'server { listen 80; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } location ~* \\.(?:css|js|mjs|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|wasm|json|mp3|wav|ogg|m4a)$ { expires 1y; add_header Cache-Control "public, no-transform"; try_files $uri =404; } }' > /etc/nginx/conf.d/default.conf \
-    && rm -rf /usr/share/nginx/html/*
+${buildStaticNginxSetupCommand()}
 
 COPY --from=builder /app/${resolvedOutputPath}/ /usr/share/nginx/html/
 
@@ -186,8 +213,7 @@ CMD ["nginx", "-g", "daemon off;"]
   return `
 FROM nginx:alpine
 
-RUN echo 'server { listen 80; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } location ~* \.(?:css|js|mjs|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|wasm|json|mp3|wav|ogg|m4a)$ { expires 1y; add_header Cache-Control "public, no-transform"; try_files $uri =404; } }' > /etc/nginx/conf.d/default.conf \
-    && rm -rf /usr/share/nginx/html/*
+${buildStaticNginxSetupCommand()}
 
 COPY ${sourceDir}/ /usr/share/nginx/html/
 
