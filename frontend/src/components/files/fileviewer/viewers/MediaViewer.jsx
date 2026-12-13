@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import Button from "../../../common/button/button";
+import ViewerLoading from "../ViewerLoading";
 import { Play, Pause, Volume2, VolumeX, Download, ArrowLeft, Film, Music } from "lucide-react";
 import "./MediaViewer.css";
 
 export default function MediaViewer({ file, adapter, onBack, onDownload, isVideo = false }) {
   const [mediaUrl, setMediaUrl] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let url;
@@ -14,6 +16,8 @@ export default function MediaViewer({ file, adapter, onBack, onDownload, isVideo
     const load = async () => {
       try {
         setLoading(true);
+        setError(null);
+        setMediaUrl(null);
         const { blob } = await adapter.getFileBlob(file.id);
         if (active) {
           url = URL.createObjectURL(blob);
@@ -21,6 +25,9 @@ export default function MediaViewer({ file, adapter, onBack, onDownload, isVideo
         }
       } catch (err) {
         console.error("Failed to load media blob", err);
+        if (active) {
+          setError(err.response?.data?.message || err.message || "Failed to load media file.");
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -60,11 +67,8 @@ export default function MediaViewer({ file, adapter, onBack, onDownload, isVideo
       </div>
 
       <div className="eh-media-viewer-content">
-        {loading ? (
-          <div className="eh-media-loading">
-            <div className="eh-media-spinner"></div>
-            <span>Loading media stream...</span>
-          </div>
+        {loading || error ? (
+          <ViewerLoading label="Loading media stream..." error={error} />
         ) : mediaUrl ? (
           <div className="eh-media-container">
             {isVideo ? (

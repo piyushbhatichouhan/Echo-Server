@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Button from "../../../common/button/button";
 import CodeEditor from "../../../common/CodeEditor/CodeEditor";
+import ViewerLoading from "../ViewerLoading";
 import { ArrowLeft, Save, Download, Eye, Edit3, Columns } from "lucide-react";
 import "./MarkdownViewer.css";
 
@@ -93,6 +94,8 @@ function renderMarkdown(md) {
 export default function MarkdownViewer({
   file,
   content,
+  loading = false,
+  error = null,
   dirty,
   saving,
   onChange,
@@ -116,7 +119,8 @@ export default function MarkdownViewer({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [dirty, onSave]);
 
-  const renderedHtml = renderMarkdown(content);
+  const textContent = typeof content === "string" ? content : (content?.content ?? "");
+  const renderedHtml = renderMarkdown(textContent);
 
   return (
     <div className="eh-file-viewer md-viewer-root">
@@ -177,23 +181,30 @@ export default function MarkdownViewer({
       </div>
 
       <div className={`md-body-container mode-${viewMode}`}>
-        {(viewMode === "edit" || viewMode === "split") && (
-          <div className="md-pane md-editor-pane">
-            <CodeEditor
-              value={content}
-              language="markdown"
-              onChange={onChange}
-            />
-          </div>
-        )}
+        {loading || error ? (
+          <ViewerLoading label="Loading document..." error={error} />
+        ) : (
+          <>
+            {(viewMode === "edit" || viewMode === "split") && (
+              <div className="md-pane md-editor-pane">
+                <CodeEditor
+                  value={textContent}
+                  language="markdown"
+                  loading={<ViewerLoading label="Loading editor..." />}
+                  onChange={onChange}
+                />
+              </div>
+            )}
 
-        {(viewMode === "preview" || viewMode === "split") && (
-          <div className="md-pane md-preview-pane">
-            <div
-              className="md-rendered-content"
-              dangerouslySetInnerHTML={{ __html: renderedHtml }}
-            />
-          </div>
+            {(viewMode === "preview" || viewMode === "split") && (
+              <div className="md-pane md-preview-pane">
+                <div
+                  className="md-rendered-content"
+                  dangerouslySetInnerHTML={{ __html: renderedHtml }}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

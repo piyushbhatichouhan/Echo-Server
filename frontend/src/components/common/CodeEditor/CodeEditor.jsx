@@ -7,6 +7,7 @@ export default function CodeEditor({
   height = "500px",
   readOnly = false,
   language,
+  loading,
 }) { 
   return (
     <div className="code-editor">
@@ -15,6 +16,7 @@ export default function CodeEditor({
         language={language}
         theme="vs-dark"
         value={value}
+        loading={loading}
         onChange={(value) => onChange(value ?? "")}
         options={{
           fontSize: 14,

@@ -2,12 +2,15 @@ import "./CodeViewer.css";
 
 import Button from "../../../common/button/button";
 import CodeEditor from "../../../common/CodeEditor/CodeEditor";
+import ViewerLoading from "../ViewerLoading";
 import getLanguageFromFile from "../../../../utils/getLanguageFromFile";
 import { useEffect } from "react";
 
 export default function CodeViewer({
   file,
   content,
+  loading = false,
+  error = null,
   dirty,
   saving,
   onChange,
@@ -62,11 +65,16 @@ export default function CodeViewer({
       </div>
 
       <div className="eh-code-viewer">
-        <CodeEditor
-          language={getLanguageFromFile(file.original_name)}
-          value={content.content}
-          onChange={onChange}
-        />
+        {loading || error ? (
+          <ViewerLoading label="Loading file..." error={error} />
+        ) : (
+          <CodeEditor
+            language={getLanguageFromFile(file.original_name)}
+            value={typeof content === "string" ? content : (content?.content ?? "")}
+            loading={<ViewerLoading label="Loading editor..." />}
+            onChange={onChange}
+          />
+        )}
       </div>
     </div>
   );

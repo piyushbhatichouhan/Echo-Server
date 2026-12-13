@@ -15,6 +15,7 @@ import ConfirmActionModal from "../ConfirmActionModal";
 
 import { Upload, Archive, CloudUpload, Info, X } from "lucide-react";
 import { readDroppedEntries } from "../../../utils/readDroppedEntries";
+import { getFileType } from "../../../utils/fileType";
 import "./FileBrowser.css";
 
 export default function FileBrowser({ adapter, workspaceId, onStorageChange }) {
@@ -22,6 +23,8 @@ export default function FileBrowser({ adapter, workspaceId, onStorageChange }) {
   const [loading, setLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileContent, setFileContent] = useState("");
+  const [fileLoading, setFileLoading] = useState(false);
+  const [fileError, setFileError] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [currentFolder, setCurrentFolder] = useState("");
   const [dragActive, setDragActive] = useState(false);
@@ -303,16 +306,62 @@ export default function FileBrowser({ adapter, workspaceId, onStorageChange }) {
   };
 
   useEffect(() => {
-    if (!selectedFile) return;
+    if (!selectedFile) {
+      setFileLoading(false);
+      setFileError(null);
+      return;
+    }
+
+    const type = getFileType(selectedFile.original_name);
+    if (type !== "text" && type !== "markdown") {
+      setFileLoading(false);
+      setFileError(null);
+      setFileContent("");
+      setDirty(false);
+      return;
+    }
+
+    let cancelled = false;
 
     const load = async () => {
-      const text = await adapter.getFileContent(selectedFile.id);
-      setFileContent(text);
+      setFileLoading(true);
+      setFileError(null);
+      setFileContent("");
       setDirty(false);
+      try {
+        const data = await adapter.getFileContent(selectedFile.id);
+        if (!cancelled) {
+          const text = typeof data === "string" ? data : (data?.content ?? "");
+          setFileContent(text);
+          setDirty(false);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          const msg = err.response?.data?.message || err.message || "Failed to load file.";
+          setFileError(msg);
+          toast.error("Failed to open file", msg);
+        }
+      } finally {
+        if (!cancelled) {
+          setFileLoading(false);
+        }
+      }
     };
 
     load();
-  }, [selectedFile]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedFile, adapter]);
+
+  const handleCloseFile = () => {
+    setSelectedFile(null);
+    setFileContent("");
+    setFileError(null);
+    setFileLoading(false);
+    setDirty(false);
+  };
 
   const handleEditorChange = (value) => {
     setFileContent(value);
@@ -901,14 +950,16 @@ export default function FileBrowser({ adapter, workspaceId, onStorageChange }) {
       ) : (
         <FileViewer
           adapter={adapter}
-          onClose={() => setSelectedFile(null)}
+          onClose={handleCloseFile}
           file={selectedFile}
           content={fileContent}
+          loading={fileLoading}
+          error={fileError}
           dirty={dirty}
           saving={saving}
           onChange={handleEditorChange}
           onSave={saveCurrentFile}
-          onBack={() => setSelectedFile(null)}
+          onBack={handleCloseFile}
           onDownload={() => adapter.downloadFile(selectedFile.id)}
         />
       )}
