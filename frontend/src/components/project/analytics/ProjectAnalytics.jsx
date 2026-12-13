@@ -181,8 +181,8 @@ export default function ProjectAnalytics({ projectId, projectName }) {
                 {summary.totalRequests?.toLocaleString() ?? 0}
               </div>
               <div className="eh-stat-footer">
-                <span className="eh-stat-pill pill--neutral">
-                  <Globe size={13} /> {formatBytes(summary.totalBytesSent)} transferred
+                <span className="eh-stat-meta">
+                  {formatBytes(summary.totalBytesSent)} transferred
                 </span>
                 <span className="eh-stat-caption">in last {timeRange}</span>
               </div>
@@ -200,9 +200,7 @@ export default function ProjectAnalytics({ projectId, projectName }) {
                 {summary.uniqueVisitors?.toLocaleString() ?? 0}
               </div>
               <div className="eh-stat-footer">
-                <span className="eh-stat-pill pill--purple">
-                  <TrendingUp size={13} /> Distinct IPs
-                </span>
+                <span className="eh-stat-meta">Distinct IPs</span>
                 <span className="eh-stat-caption">client fingerprint</span>
               </div>
             </div>
@@ -222,7 +220,7 @@ export default function ProjectAnalytics({ projectId, projectName }) {
                 <span className="eh-stat-unit">ms</span>
               </div>
               <div className="eh-stat-footer">
-                <span className={`eh-stat-pill ${summary.avgLatencyMs < 100 ? "pill--success" : "pill--amber"}`}>
+                <span className={`eh-stat-meta ${summary.avgLatencyMs < 100 ? "meta--success" : "meta--amber"}`}>
                   Min {summary.minLatencyMs ?? 0}ms • Max {summary.maxLatencyMs ?? 0}ms
                 </span>
                 <span className="eh-stat-caption">round-trip</span>
@@ -243,7 +241,7 @@ export default function ProjectAnalytics({ projectId, projectName }) {
                 </span>
               </div>
               <div className="eh-stat-footer">
-                <span className="eh-stat-pill pill--neutral">
+                <span className="eh-stat-meta">
                   {summary.errorRate ?? 0}% errors
                 </span>
                 <span className="eh-stat-caption">

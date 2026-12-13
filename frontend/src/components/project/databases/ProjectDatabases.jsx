@@ -16,7 +16,6 @@ import {
   AlertCircle,
   ExternalLink,
   Layers,
-  Sparkles,
 } from "lucide-react";
 import Button from "../../common/button/button";
 import { useToast } from "../../../context/ToastContext";
@@ -439,7 +438,7 @@ export default function ProjectDatabases({ projectId }) {
           <div className="eh-db-modal">
             <div className="eh-db-modal-header">
               <div className="eh-modal-title-group">
-                <Sparkles size={20} className="eh-sparkle" />
+                <Database size={18} />
                 <h3>Provision Managed Database</h3>
               </div>
               <button

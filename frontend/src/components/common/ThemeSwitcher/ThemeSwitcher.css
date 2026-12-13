@@ -7,7 +7,7 @@
   align-items: center;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 3px 4px;
   gap: 3px;
   box-shadow: var(--shadow);
@@ -30,7 +30,7 @@
   justify-content: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);

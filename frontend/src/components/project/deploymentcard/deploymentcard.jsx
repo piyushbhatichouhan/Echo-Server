@@ -37,11 +37,6 @@ export default function DeploymentCard({ status, projectId }) {
     <div className="eh-deployment-card">
       <div className="eh-card-header-row">
         <h3>Deployment</h3>
-        {status?.running && (
-          <span className="eh-live-pulse-badge">
-            <span className="eh-pulse-dot" /> Live Telemetry
-          </span>
-        )}
       </div>
 
       <div className="eh-deployment-info">

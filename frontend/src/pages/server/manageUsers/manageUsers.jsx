@@ -276,10 +276,6 @@ export default function ManageUsers() {
           <div className="manage-title-group">
             <div className="manage-title-row">
               <h1 className="manage-title">User Directory & Accounts</h1>
-              <span className="super-admin-pill">
-                <ShieldCheck size={12} />
-                <span>Super Admin</span>
-              </span>
             </div>
             <p className="manage-subtitle">
               Manage developer account authorizations, toggle access permissions, and audit registered users.

@@ -249,10 +249,6 @@ export default function SubdomainRequests() {
         </button>
 
         <div className="subdomain-req-title-wrap">
-          <div className="subdomain-req-badge">
-            <Crown size={14} />
-            <span>Custom Domain Management</span>
-          </div>
           <h1>Custom Subdomain Allocations</h1>
           <p>
             Monitor, inspect, and manage custom subdomains assigned by developers across all projects.

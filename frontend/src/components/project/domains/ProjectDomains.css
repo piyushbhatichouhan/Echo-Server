@@ -170,7 +170,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .badge-primary {
@@ -186,7 +186,7 @@
   color: #8b949e;
   border: 1px solid #30363d;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .eh-ssl-badge {

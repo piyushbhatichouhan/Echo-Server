@@ -114,7 +114,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -157,7 +157,7 @@
   font-size: 0.74rem;
   font-weight: 700;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   letter-spacing: 0.04em;
 }
 
@@ -282,7 +282,7 @@
 .eh-tab-count {
   font-size: 0.68rem;
   padding: 1px 5px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bg-secondary);
   color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, monospace;
@@ -554,7 +554,7 @@
   font-weight: 700;
   font-size: 0.78rem;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 8px 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   cursor: pointer;

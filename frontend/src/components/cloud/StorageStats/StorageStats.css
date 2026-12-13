@@ -102,22 +102,10 @@
   color: var(--text-primary);
 }
 
-.eh-storage-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.eh-storage-badge--owner {
-  background: var(--nav-hover-bg);
-  color: var(--accent);
-  border: 1px solid var(--border-glow);
+.eh-storage-owner-text {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .eh-storage-subtitle {
@@ -126,56 +114,31 @@
   font-weight: 400;
 }
 
-/* Percentage Pill */
 .eh-storage-status-area {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.eh-storage-pct-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.84rem;
+.eh-storage-pct-text {
+  font-size: 0.88rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
-.eh-storage-pct-pill.normal {
-  background: var(--nav-hover-bg);
+.eh-storage-pct-text.normal {
   color: var(--accent);
-  border: 1px solid var(--border-glow);
 }
 
-.eh-storage-pct-pill.warning {
-  background: rgba(245, 158, 11, 0.15);
+.eh-storage-pct-text.warning {
   color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
-.eh-storage-pct-pill.critical {
-  background: rgba(239, 68, 68, 0.16);
+.eh-storage-pct-text.critical {
   color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  animation: pulseCritical 2s infinite;
 }
 
-.eh-storage-pct-pill.unlimited {
-  background: rgba(16, 185, 129, 0.12);
+.eh-storage-pct-text.unlimited {
   color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.24);
-}
-
-@keyframes pulseCritical {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
-  }
 }
 
 /* Progress Track */

@@ -210,10 +210,6 @@ export default function Health() {
           <div className="health-title-group">
             <div className="health-title-row">
               <h1 className="health-title">Server Infrastructure Health</h1>
-              <span className="super-admin-pill">
-                <ShieldCheck size={12} />
-                <span>Super Admin</span>
-              </span>
             </div>
             <p className="health-subtitle">
               Host hardware diagnostics, PostgreSQL performance, Docker daemon status, and process telemetry.
@@ -831,14 +827,9 @@ export default function Health() {
                 <div className="section-card-title-group">
                   <ShieldCheck size={18} className="section-icon" style={{ color: "#38bdf8" }} />
                   <div>
-                    <h3>Workload Protection & Shields</h3>
-                    <span className="card-sub">OOM Prevention • Build Governor • Circuit Breakers</span>
+                    <h3>Workload Protection</h3>
+                    <span className="card-sub">Memory Limits • Build Concurrency</span>
                   </div>
-                </div>
-
-                <div className="status-pill pill--success">
-                  <span className="status-ping" />
-                  <span>Shields Armed</span>
                 </div>
               </div>
 

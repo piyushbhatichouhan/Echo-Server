@@ -98,10 +98,6 @@ export default function PendingUsers() {
           <div className="pending-title-group">
             <div className="pending-title-row">
               <h1 className="pending-title">Pending Registrations</h1>
-              <span className="super-admin-pill">
-                <ShieldCheck size={12} />
-                <span>Super Admin</span>
-              </span>
             </div>
             <p className="pending-subtitle">
               Review and approve newly registered developer accounts requesting access to EchoServer.

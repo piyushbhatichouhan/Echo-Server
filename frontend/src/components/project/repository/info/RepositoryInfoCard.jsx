@@ -8,7 +8,6 @@ import {
   Copy,
   Check,
   Shield,
-  Sparkles,
 } from "lucide-react";
 
 export default function RepositoryInfoCard({ validation, repository }) {
@@ -41,7 +40,7 @@ export default function RepositoryInfoCard({ validation, repository }) {
     return (
       <div className="eh-repository-info-card eh-git-guide-card">
         <div className="eh-repository-info-header">
-          <Sparkles size={22} className="eh-sparkle-icon" />
+          <GitBranch size={20} />
           <div>
             <h2>Git Integration Workflow</h2>
             <p>Automatic builds, version synchronization, and branch deployments.</p>

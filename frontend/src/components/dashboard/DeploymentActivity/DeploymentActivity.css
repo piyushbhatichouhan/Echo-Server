@@ -59,7 +59,7 @@
   background: var(--nav-hover-bg);
   border: 1px solid var(--border-glow);
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   letter-spacing: 0.3px;
 }
 

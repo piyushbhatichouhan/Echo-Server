@@ -182,10 +182,6 @@ export default function Logs() {
           <div className="logs-title-group">
             <div className="logs-title-row">
               <h1 className="logs-title">Server System & Audit Logs</h1>
-              <span className="super-admin-pill">
-                <ShieldCheck size={12} />
-                <span>Super Admin</span>
-              </span>
             </div>
             <p className="logs-subtitle">
               Live inspection of application runtimes, Docker container output, deployment build logs, and HTTP traffic.

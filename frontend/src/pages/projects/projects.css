@@ -88,7 +88,7 @@
   font-size: 0.76rem;
   font-weight: 600;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 6px;
   letter-spacing: 0.3px;
 }
 
@@ -303,7 +303,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(16, 185, 129, 0.12);
   color: var(--success);
   border: 1px solid rgba(16, 185, 129, 0.25);
@@ -468,7 +468,7 @@
 .projects-filter-pill .pill-count {
   font-size: 0.72rem;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: inherit;
   font-weight: 700;

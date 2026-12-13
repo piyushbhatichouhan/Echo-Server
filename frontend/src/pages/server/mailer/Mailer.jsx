@@ -7,7 +7,6 @@ import {
   Users,
   User,
   Star,
-  Sparkles,
   Wrench,
   ShieldAlert,
   Globe,
@@ -40,7 +39,7 @@ import "./Mailer.css";
 const TEMPLATE_ICONS = {
   Wrench: Wrench,
   ShieldAlert: ShieldAlert,
-  Sparkles: Sparkles,
+  Sparkles: Mail,
   Globe: Globe,
   HardDrive: HardDrive,
   Send: Send,
@@ -376,10 +375,6 @@ export default function Mailer() {
         </button>
 
         <div className="mailer-title-wrap">
-          <div className="mailer-badge">
-            <ShieldCheck size={14} />
-            <span>SuperAdmin Console</span>
-          </div>
           <h1>Platform Broadcast & Mailer</h1>
           <p>
             Compose, preview, and dispatch announcements, scheduled maintenance notices, and security advisories to developers.
@@ -652,7 +647,7 @@ export default function Mailer() {
                 <div className="mailer-section-card">
                   <div className="section-card-header">
                     <div className="section-title-wrap">
-                      <Sparkles size={18} className="section-icon" />
+                      <Mail size={18} className="section-icon" />
                       <h2>2. Choose Standard Template (Editable)</h2>
                     </div>
                     <button

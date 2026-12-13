@@ -378,7 +378,6 @@ export default function PublicationStatus({
               >
                 <Crown size={14} />
                 <span>Custom Subdomain</span>
-                <span className="tab-pill-badge">Exclusive</span>
               </button>
             </div>
 
@@ -489,35 +488,6 @@ export default function PublicationStatus({
           <div>
             <h3>Public Deployment</h3>
             <p>Your service is routed through reverse proxy and accessible worldwide.</p>
-          </div>
-          <div className="header-badges-row">
-            {hasSubdomainPrivilege && (
-              <span className="exclusive-feature-tag" title="Custom subdomain privilege active">
-                <Crown size={12} />
-                <span>Custom Eligible</span>
-              </span>
-            )}
-            <span
-              className={`publication-mode-pill ${
-                isCustomSubdomain ? "custom" : "standard"
-              }`}
-            >
-              {isCustomSubdomain ? (
-                <>
-                  <Crown size={12} />
-                  <span>Custom Subdomain</span>
-                </>
-              ) : (
-                <>
-                  <Globe size={12} />
-                  <span>Standard Domain</span>
-                </>
-              )}
-            </span>
-            <span className="publication-mode-pill custom" title="Automated Edge SSL/TLS Active">
-              <ShieldCheck size={12} />
-              <span>SSL/TLS Active</span>
-            </span>
           </div>
         </div>
       </div>
@@ -645,7 +615,6 @@ export default function PublicationStatus({
                 >
                   <Crown size={14} />
                   <span>Custom Subdomain</span>
-                  <span className="tab-pill-badge">Exclusive</span>
                 </button>
               </div>
 

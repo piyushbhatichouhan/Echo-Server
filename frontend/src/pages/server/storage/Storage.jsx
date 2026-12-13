@@ -72,10 +72,6 @@ export default function Storage() {
           <div className="storage-title-group">
             <div className="storage-title-row">
               <h1 className="storage-title">Storage & Quota Allocation</h1>
-              <span className="super-admin-pill">
-                <ShieldCheck size={12} />
-                <span>Super Admin</span>
-              </span>
             </div>
             <p className="storage-subtitle">
               Monitor host filesystem capacity, workspace storage distribution, and manage user disk quotas.

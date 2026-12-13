@@ -68,7 +68,7 @@
   gap: 6px;
   width: fit-content;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--nav-hover-bg);
   border: 1px solid var(--border-glow);
   color: var(--accent);
@@ -243,7 +243,7 @@
 
 .audience-summary-pill {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   color: var(--text-secondary);
@@ -339,7 +339,7 @@
 .audience-count-pill {
   width: fit-content;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   font-size: 0.78rem;

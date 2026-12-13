@@ -3,7 +3,6 @@ import {
   Server,
   Cloud,
   FolderGit2,
-  Sparkles,
   AlertTriangle,
   CheckCircle2,
   Database,
@@ -78,10 +77,7 @@ export default function StorageStats({ stats, title = "Storage Quota" }) {
             <div className="eh-storage-title-row">
               <span className="eh-storage-heading">{title}</span>
               {stats.isOwner && (
-                <span className="eh-storage-badge eh-storage-badge--owner">
-                  <Server size={12} />
-                  <span>Server Host Disk</span>
-                </span>
+                <span className="eh-storage-owner-text">• Host Disk</span>
               )}
             </div>
             <span className="eh-storage-subtitle">
@@ -95,22 +91,14 @@ export default function StorageStats({ stats, title = "Storage Quota" }) {
         <div className="eh-storage-status-area">
           {hasLimit ? (
             <div
-              className={`eh-storage-pct-pill ${
+              className={`eh-storage-pct-text ${
                 isCritical ? "critical" : isWarning ? "warning" : "normal"
               }`}
             >
-              {isCritical ? (
-                <AlertTriangle size={13} />
-              ) : isWarning ? (
-                <AlertTriangle size={13} />
-              ) : (
-                <CheckCircle2 size={13} />
-              )}
               <span>{percentage}% Used</span>
             </div>
           ) : (
-            <div className="eh-storage-pct-pill unlimited">
-              <Sparkles size={13} />
+            <div className="eh-storage-pct-text unlimited">
               <span>Unlimited</span>
             </div>
           )}
@@ -202,7 +190,7 @@ export default function StorageStats({ stats, title = "Storage Quota" }) {
           <div className="eh-storage-metric-header">
             <span className="eh-storage-metric-dot free" />
             <span className="eh-storage-metric-label">Available Free</span>
-            <Sparkles size={13} className="eh-storage-metric-icon" />
+            <HardDrive size={13} className="eh-storage-metric-icon" />
           </div>
           <div className="eh-storage-metric-val free">
             {formatBytes(stats.free)}

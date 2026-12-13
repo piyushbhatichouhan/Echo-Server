@@ -28,7 +28,6 @@ import {
   Check,
   CheckCircle2,
   Circle,
-  Sparkles,
   Shield,
   Clock,
   Database,
@@ -283,10 +282,6 @@ export default function Settings() {
     <div className="settings-page">
       {/* Page Header */}
       <div className="settings-header">
-        <div className="settings-header-badge">
-          <Sparkles size={14} />
-          <span>Account & Security</span>
-        </div>
         <h1>Account Settings</h1>
         <p>Manage your profile identity, security credentials, storage quota, and preferences.</p>
       </div>
@@ -295,35 +290,20 @@ export default function Settings() {
       <div className="settings-hero-card">
         <div className="settings-hero-avatar-wrap">
           <div className="settings-hero-avatar">{avatar}</div>
-          <div className="settings-avatar-glow" />
         </div>
 
         <div className="settings-hero-details">
           <div className="settings-hero-top-row">
             <h2 className="settings-hero-username">@{user.username}</h2>
-            <div className="settings-hero-badges">
-              {user.is_owner ? (
-                <span className="settings-role-badge settings-role-badge--owner">
-                  <ShieldAlert size={13} />
-                  <span>Super Admin</span>
-                </span>
-              ) : (
-                <span className="settings-role-badge">
-                  <ShieldCheck size={13} />
-                  <span>Member</span>
-                </span>
-              )}
-              <span className="settings-status-badge">
-                <span className="settings-pulse-dot" />
-                <span>Active</span>
-              </span>
-            </div>
+            <span className="settings-hero-role">
+              {user.is_owner ? "Super Admin" : "Member"}
+            </span>
           </div>
 
           <div className="settings-hero-meta">
             <button
               type="button"
-              className="settings-meta-chip settings-meta-chip--clickable"
+              className="settings-meta-item settings-meta-item--clickable"
               onClick={() => handleCopy(user.email, "hero-email")}
               title="Click to copy email"
             >
@@ -336,12 +316,16 @@ export default function Settings() {
               )}
             </button>
 
-            <div className="settings-meta-chip">
+            <span className="settings-meta-sep">•</span>
+
+            <div className="settings-meta-item">
               <Calendar size={14} />
               <span>Joined {formattedJoinDate}</span>
             </div>
 
-            <div className="settings-meta-chip">
+            <span className="settings-meta-sep">•</span>
+
+            <div className="settings-meta-item">
               <HardDrive size={14} />
               <span>{storagePercent}% Quota Used</span>
             </div>
@@ -545,9 +529,6 @@ export default function Settings() {
                         <span className="settings-theme-name">{t.name}</span>
                       </div>
                       <div className="settings-theme-badges">
-                        {t.badge && (
-                          <span className="settings-theme-badge">{t.badge}</span>
-                        )}
                         <span className="settings-theme-radio">
                           {isActive ? (
                             <CheckCircle2 size={16} style={{ color: t.accentColor }} />
@@ -582,7 +563,7 @@ export default function Settings() {
                   Total storage consumed across project files, uploaded assets, and deployments.
                 </p>
               </div>
-              <span className="settings-storage-pct-badge">{storagePercent}% Used</span>
+              <span className="settings-storage-pct-text">{storagePercent}% Used</span>
             </div>
 
             {/* Progress Bar */}
@@ -637,10 +618,6 @@ export default function Settings() {
               <div className="settings-tile-header">
                 <div className="settings-tile-header-left">
                   <span className="settings-tile-label">Server Outbound IPv4</span>
-                  <span className="settings-status-badge settings-status-badge--live">
-                    <span className="settings-pulse-dot" />
-                    <span>Live Public IP</span>
-                  </span>
                 </div>
                 <div className="settings-tile-header-actions">
                   <button
@@ -751,17 +728,6 @@ export default function Settings() {
               <KeyRound size={16} />
               <span>Reset Password</span>
             </button>
-          </div>
-
-          <div className="settings-security-chips">
-            <div className="settings-security-chip">
-              <ShieldCheck size={14} />
-              <span>JWT Bearer Authentication Active</span>
-            </div>
-            <div className="settings-security-chip">
-              <Lock size={14} />
-              <span>End-to-End SSL/TLS Transport</span>
-            </div>
           </div>
         </div>
       </div>

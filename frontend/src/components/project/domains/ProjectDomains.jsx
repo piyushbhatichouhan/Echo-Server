@@ -192,9 +192,9 @@ export default function ProjectDomains({
             <Globe size={22} />
           </div>
           <div>
-            <h2>Custom Domains & Zero-Config SSL/TLS</h2>
+            <h2>Custom Domains</h2>
             <p>
-              Route web traffic to your container using custom apex or subdomains with automated Edge Router SNI certificate termination.
+              Route web traffic to your container using custom apex or subdomains.
             </p>
           </div>
         </div>
@@ -226,9 +226,6 @@ export default function ProjectDomains({
               <p>Managed public domain automatically configured for this project.</p>
             </div>
           </div>
-          {primaryDomain && (
-            <span className="eh-domain-badge badge-primary">Primary Service Route</span>
-          )}
         </div>
 
         {primaryDomain ? (
@@ -236,13 +233,9 @@ export default function ProjectDomains({
             <div className="eh-domain-info">
               <div className="eh-domain-name-line">
                 <span className="eh-domain-url">https://{primaryDomain.hostname}</span>
-                <span className="eh-ssl-badge ssl-active">
-                  <Lock size={12} />
-                  <span>Zero-Config HTTPS (Active)</span>
-                </span>
               </div>
               <span className="eh-domain-subtext">
-                Direct edge routing via SNI reverse proxy • TLS 1.3 End-to-End
+                HTTPS active • Reverse proxy route
               </span>
             </div>
 
@@ -321,19 +314,12 @@ export default function ProjectDomains({
                   <div className="eh-domain-info">
                     <div className="eh-domain-name-line">
                       <span className="eh-domain-url">https://{domain.hostname}</span>
-                      <span className="eh-ssl-badge ssl-active">
-                        <Lock size={12} />
-                        <span>HTTPS Active</span>
-                      </span>
-                      {domain.verification_status === "verified" && (
-                        <span className="eh-dns-badge dns-verified">
-                          <CheckCircle2 size={12} />
-                          <span>DNS Verified</span>
-                        </span>
-                      )}
                     </div>
                     <div className="eh-domain-meta-line">
-                      <span>Edge Router SNI Proxy</span>
+                      <span>HTTPS Active</span>
+                      {domain.verification_status === "verified" && (
+                        <span>• DNS Verified</span>
+                      )}
                       {domain.cert_issuer && (
                         <span>• Issuer: <code>{domain.cert_issuer}</code></span>
                       )}

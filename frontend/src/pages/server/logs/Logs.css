@@ -96,7 +96,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -128,7 +128,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   font-size: 0.78rem;
@@ -794,7 +794,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--accent);
   color: var(--btn-primary-text);
   font-weight: 700;

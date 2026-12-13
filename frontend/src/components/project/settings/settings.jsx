@@ -18,7 +18,6 @@ import usePublication from "../../../hooks/usePublication";
 import * as publicationApi from "../../../services/publication.api";
 
 import {
-  Sparkles,
   Hammer,
   Globe,
   AlertTriangle,
@@ -632,7 +631,7 @@ export default function Settings({ projectId }) {
             <div className="eh-autodetect-row">
               <div className="eh-autodetect-info">
                 <div className="eh-sparkle-pill">
-                  <Sparkles size={18} />
+                  <Cpu size={18} />
                 </div>
                 <div>
                   <h3>Framework Auto-Detection</h3>

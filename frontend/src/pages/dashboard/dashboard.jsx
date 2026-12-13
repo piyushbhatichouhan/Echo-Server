@@ -111,18 +111,6 @@ export default function Dashboard() {
       {/* Hero / Header Section */}
       <div className="dashboard-hero">
         <div className="dashboard-hero-content">
-          <div className="dashboard-badge-row">
-            <span className="platform-tag">
-              <Server size={13} />
-              <span>EchoServer Cloud Engine</span>
-            </span>
-
-            <div className="system-status-indicator status--healthy">
-              <span className="status-ping-dot" />
-              <span>Platform Operational</span>
-            </div>
-          </div>
-
           <h1 className="dashboard-greeting">
             {getGreeting()},{" "}
             <span className="dashboard-greeting-name">

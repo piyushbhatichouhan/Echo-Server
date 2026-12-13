@@ -21,7 +21,6 @@ import {
   Activity,
   Wifi,
   WifiOff,
-  Sparkles,
 } from "lucide-react";
 
 export default function LogsCard({
@@ -267,7 +266,7 @@ export default function LogsCard({
         {recommendation && (
           <div className="eh-actionable-recommendation">
             <div className="eh-rec-header">
-              <Sparkles size={16} className="eh-rec-icon" />
+              <AlertTriangle size={16} className="eh-rec-icon" />
               <h4>{recommendation.title}</h4>
             </div>
             <p className="eh-rec-desc">{recommendation.desc}</p>

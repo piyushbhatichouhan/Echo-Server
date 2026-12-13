@@ -98,10 +98,6 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
                   <span className="eh-brand-accent">Server</span>
                 </div>
                 <div className="eh-brand-subtitle">
-                  <span className="eh-status-pulse">
-                    <span className="pulse-dot" />
-                    <span className="pulse-ring" />
-                  </span>
                   <span>Cloud Platform</span>
                 </div>
               </div>
@@ -140,17 +136,6 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
             )}
           </div>
         </div>
-
-        {/* Live Server Status Chip (Expanded only) */}
-        {!collapsed && (
-          <div className="eh-server-status-chip">
-            <div className="eh-status-pill">
-              <span className="eh-live-dot" />
-              <span className="eh-status-label">Operational</span>
-            </div>
-            <span className="eh-status-engine">v2.4 • Core</span>
-          </div>
-        )}
 
         {/* Navigation Sections */}
         <nav className="eh-sidebar-nav">
