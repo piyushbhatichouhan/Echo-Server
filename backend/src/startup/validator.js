@@ -80,11 +80,22 @@ async function checkDatabase() {
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'files') THEN
           ALTER TABLE files ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
           ALTER TABLE files ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+          ALTER TABLE files DROP CONSTRAINT IF EXISTS unique_project_relative_path;
+          DROP INDEX IF EXISTS unique_project_relative_path;
+          CREATE UNIQUE INDEX IF NOT EXISTS unique_active_project_relative_path
+            ON files (project_id, relative_path)
+            WHERE deleted_at IS NULL;
+          CREATE INDEX IF NOT EXISTS idx_files_deleted ON files (project_id, deleted_at);
         END IF;
 
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'cloud_files') THEN
           ALTER TABLE cloud_files ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
           ALTER TABLE cloud_files ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+          ALTER TABLE cloud_files DROP CONSTRAINT IF EXISTS unique_cloud_path;
+          DROP INDEX IF EXISTS unique_cloud_path;
+          CREATE UNIQUE INDEX IF NOT EXISTS unique_active_cloud_path
+            ON cloud_files (owner_id, relative_path)
+            WHERE deleted_at IS NULL;
         END IF;
 
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'users') THEN

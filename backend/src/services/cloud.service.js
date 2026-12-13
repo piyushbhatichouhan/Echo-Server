@@ -3,12 +3,18 @@ const { pool } = require("../config/database");
 const workspace = require("./workspace.service");
 const workspaceFileService = require("./workspace.file.service");
 const cloudRepository = require("../repositories/cloud.repository");
-const { getCloudRoot } = require("../storage/cloud.storage.manager");
+const {
+  getCloudRoot,
+  getCloudTrashRoot,
+} = require("../storage/cloud.storage.manager");
 const filesystem = require("../services/filesystem.service");
 const storageService = require("./storage.service");
 const fs = require("fs/promises");
 const storageAllocation = require("./storageAllocation.service");
-const { resolveCloudStoragePath } = require("../utils/storagePath");
+const {
+  resolveCloudStoragePath,
+  resolveCloudTrashPath,
+} = require("../utils/storagePath");
 const {
   normalizeRelativePath,
   relativeDirname,
@@ -18,6 +24,17 @@ const {
 } = require("../utils/relativePath");
 const { ZipArchive } = require("archiver");
 const AdmZip = require("adm-zip");
+
+const moveFileIfExists = async (src, dest) => {
+  if (!src || src === dest) return false;
+  const exists = await fs
+    .access(src)
+    .then(() => true)
+    .catch(() => false);
+  if (!exists) return false;
+  await filesystem.moveUploadedFile(src, dest);
+  return true;
+};
 
 const verifyCloudOwnership = async (ownerId, relativePath) => {
   const normalized = normalizeRelativePath(relativePath || "");
@@ -123,6 +140,13 @@ const getCloudFiles = async (ownerId) => {
 };
 
 const createFolder = async (userId, relativePath) => {
+  const existing = await cloudRepository.getCloudFileByPath(userId, relativePath);
+  if (existing) {
+    const error = new Error("A file or folder with this name already exists.");
+    error.status = 409;
+    throw error;
+  }
+
   const fullPath = resolveCloudStoragePath(userId, relativePath);
 
   await filesystem.ensureDirectory(fullPath);
@@ -152,6 +176,13 @@ const createFolder = async (userId, relativePath) => {
 };
 
 const createEmptyFile = async (userId, relativePath) => {
+  const existing = await cloudRepository.getCloudFileByPath(userId, relativePath);
+  if (existing) {
+    const error = new Error("A file or folder with this name already exists.");
+    error.status = 409;
+    throw error;
+  }
+
   const fullPath = resolveCloudStoragePath(userId, relativePath);
 
   await filesystem.ensureDirectory(relativeDirname(fullPath));
@@ -244,6 +275,8 @@ const updateFileContent = async (fileId, ownerId, content) => {
       id = $1
   AND
       owner_id = $2
+  AND
+      deleted_at IS NULL
   `,
     [fileId, ownerId],
   );
@@ -358,19 +391,42 @@ const deleteFile = async (fileId, ownerId, permanent = false) => {
   const file = result.rows[0];
 
   if (!permanent) {
-    await cloudRepository.softDeleteCloudFile(fileId, ownerId);
+    if (file.deleted_at) {
+      return {
+        success: true,
+        movedToTrash: true,
+      };
+    }
+
+    const srcDiskPath = resolveCloudStoragePath(ownerId, file.relative_path);
+    const trashDiskPath = resolveCloudTrashPath(ownerId, file.id);
+    await moveFileIfExists(srcDiskPath, trashDiskPath);
+
+    await cloudRepository.softDeleteCloudFile(fileId, ownerId, trashDiskPath);
     return {
       success: true,
       movedToTrash: true,
     };
   }
 
-  const storagePath = resolveCloudStoragePath(ownerId, file.relative_path);
+  if (file.deleted_at) {
+    const trashPath = resolveCloudTrashPath(ownerId, file.id);
+    await filesystem.removeDiskFile(trashPath).catch(() => {});
+    const trashRoot = path.resolve(getCloudTrashRoot(ownerId));
+    if (
+      file.storage_path &&
+      path.resolve(file.storage_path).startsWith(trashRoot + path.sep)
+    ) {
+      await filesystem.removeDiskFile(file.storage_path).catch(() => {});
+    }
+  } else {
+    const storagePath = resolveCloudStoragePath(ownerId, file.relative_path);
 
-  try {
-    await filesystem.removeDiskFile(storagePath);
-  } catch (err) {
-    console.warn("Could not delete cloud file from disk:", storagePath, err.message);
+    try {
+      await filesystem.removeDiskFile(storagePath);
+    } catch (err) {
+      console.warn("Could not delete cloud file from disk:", storagePath, err.message);
+    }
   }
 
   const freedBytes = Number(file.file_size || 0);
@@ -455,6 +511,7 @@ const renamePath = async (identifier, ownerId, newName) => {
     WHERE owner_id = $1
       AND relative_path = $2
       AND id <> $3
+      AND deleted_at IS NULL
     `,
     [ownerId, newPath, item.id],
   );
@@ -520,6 +577,7 @@ const renamePath = async (identifier, ownerId, newName) => {
         relative_path = $2
         OR relative_path LIKE $3
       )
+      AND deleted_at IS NULL
     `,
     [ownerId, oldPath, `${oldPath}/%`],
   );
@@ -558,6 +616,8 @@ const movePath = async (ownerId, sourceRelative, destinationRelative, type) => {
       owner_id = $1
   AND
       relative_path = $2
+  AND
+      deleted_at IS NULL
   `,
     [ownerId, sourceRelative],
   );
@@ -607,6 +667,8 @@ const movePath = async (ownerId, sourceRelative, destinationRelative, type) => {
       owner_id = $1
   AND
       (relative_path = $2 OR relative_path LIKE $3)
+  AND
+      deleted_at IS NULL
   `,
     [ownerId, sourceRelative, `${sourceRelative}/%`],
   );
@@ -645,7 +707,24 @@ const getStats = async (ownerId) => {
 
 const deleteFolder = async (ownerId, folderPath, permanent = false) => {
   if (!permanent) {
-    await cloudRepository.softDeleteFolder(ownerId, folderPath);
+    await workspace.ensureCloudWorkspace(ownerId);
+    const softDeleted = await cloudRepository.softDeleteFolder(ownerId, folderPath);
+
+    for (const row of softDeleted) {
+      const trashDiskPath = resolveCloudTrashPath(ownerId, row.id);
+      if (!row.is_directory) {
+        const srcDiskPath = resolveCloudStoragePath(ownerId, row.relative_path);
+        await moveFileIfExists(srcDiskPath, trashDiskPath);
+      }
+      await pool.query(
+        `UPDATE cloud_files SET storage_path = $2 WHERE id = $1`,
+        [row.id, trashDiskPath],
+      );
+    }
+
+    const activeFolder = resolveCloudStoragePath(ownerId, folderPath);
+    await fs.rm(activeFolder, { recursive: true, force: true }).catch(() => {});
+
     return {
       success: true,
       movedToTrash: true,
@@ -1021,6 +1100,7 @@ const deletePaths = async (ownerId, items, permanent = false) => {
         FROM cloud_files
         WHERE owner_id = $1
           AND relative_path = $2
+          AND deleted_at IS NULL
         `,
         [ownerId, item.relativePath],
       );
@@ -1097,6 +1177,7 @@ const downloadPaths = async (ownerId, items) => {
       FROM cloud_files
       WHERE owner_id = $1
         AND relative_path = $2
+        AND deleted_at IS NULL
       `,
       [ownerId, relativePath],
     );
@@ -1117,28 +1198,191 @@ const getTrash = async (ownerId) => {
   return await cloudRepository.getTrashFiles(ownerId);
 };
 
+const restoreCloudParentDirectories = async (ownerId, relativePath) => {
+  if (!relativePath) return;
+  const parts = String(relativePath).split("/").filter(Boolean);
+  if (parts.length <= 1) return;
+
+  let cur = "";
+  for (let i = 0; i < parts.length - 1; i++) {
+    cur = cur ? `${cur}/${parts[i]}` : parts[i];
+    const dirStoragePath = resolveCloudStoragePath(ownerId, cur);
+    await filesystem.ensureDirectory(dirStoragePath);
+
+    const active = await pool.query(
+      `SELECT id FROM cloud_files WHERE owner_id = $1 AND relative_path = $2 AND deleted_at IS NULL LIMIT 1`,
+      [ownerId, cur],
+    );
+    if (active.rows.length > 0) continue;
+
+    const trashedDir = await pool.query(
+      `
+      SELECT id
+      FROM cloud_files
+      WHERE owner_id = $1
+        AND relative_path = $2
+        AND is_directory = TRUE
+        AND deleted_at IS NOT NULL
+      ORDER BY deleted_at DESC
+      LIMIT 1
+      `,
+      [ownerId, cur],
+    );
+
+    if (trashedDir.rows.length > 0) {
+      await pool.query(
+        `UPDATE cloud_files SET deleted_at = NULL, storage_path = $2, updated_at = NOW() WHERE id = $1`,
+        [trashedDir.rows[0].id, dirStoragePath],
+      );
+    } else {
+      await pool.query(
+        `
+        INSERT INTO cloud_files
+        (owner_id, original_name, relative_path, stored_name, mime_type, file_size, storage_path, is_directory)
+        VALUES ($1, $2, $3, NULL, NULL, 0, $4, TRUE)
+        ON CONFLICT DO NOTHING
+        `,
+        [ownerId, parts[i], cur, dirStoragePath],
+      );
+    }
+  }
+};
+
 const restoreFromTrash = async (fileId, ownerId) => {
-  const result = await cloudRepository.restoreTrashFile(fileId, ownerId);
-  if (!result) {
+  const fileRes = await pool.query(
+    `SELECT * FROM cloud_files WHERE id = $1 AND owner_id = $2 AND deleted_at IS NOT NULL`,
+    [fileId, ownerId],
+  );
+  if (fileRes.rows.length === 0) {
     const error = new Error("File not found in trash");
     error.status = 404;
     throw error;
   }
-  return { success: true, restored: result };
+
+  const file = fileRes.rows[0];
+  const targetRelative = await generateDuplicatePath(ownerId, file.relative_path);
+  const trashRoot = path.resolve(getCloudTrashRoot(ownerId));
+
+  const moveTrashedItemToActive = async (row, destRelative) => {
+    const destDiskPath = resolveCloudStoragePath(ownerId, destRelative);
+    const preferredTrashPath = resolveCloudTrashPath(ownerId, row.id);
+    if (await moveFileIfExists(preferredTrashPath, destDiskPath)) return destDiskPath;
+
+    if (row.storage_path) {
+      const resolvedStored = path.resolve(row.storage_path);
+      const isInTrash = resolvedStored.startsWith(trashRoot + path.sep);
+      const activeSamePath = await pool.query(
+        `SELECT id FROM cloud_files WHERE owner_id = $1 AND relative_path = $2 AND deleted_at IS NULL LIMIT 1`,
+        [ownerId, row.relative_path],
+      );
+      if (isInTrash || activeSamePath.rows.length === 0) {
+        await moveFileIfExists(resolvedStored, destDiskPath);
+      }
+    }
+    return destDiskPath;
+  };
+
+  if (file.is_directory) {
+    const dirPrefix = file.relative_path.endsWith("/")
+      ? file.relative_path
+      : `${file.relative_path}/`;
+
+    const trashedRows = await pool.query(
+      `
+      SELECT *
+      FROM cloud_files
+      WHERE owner_id = $1
+        AND deleted_at IS NOT NULL
+        AND (relative_path = $2 OR relative_path LIKE $3)
+      ORDER BY LENGTH(relative_path) ASC
+      `,
+      [ownerId, file.relative_path, `${dirPrefix}%`],
+    );
+
+    const restoredRows = [];
+    await filesystem.ensureDirectory(resolveCloudStoragePath(ownerId, targetRelative));
+
+    for (const row of trashedRows.rows) {
+      const newRelative =
+        row.relative_path === file.relative_path
+          ? targetRelative
+          : targetRelative + row.relative_path.substring(file.relative_path.length);
+      const newStoragePath = resolveCloudStoragePath(ownerId, newRelative);
+
+      if (row.is_directory) {
+        await filesystem.ensureDirectory(newStoragePath);
+      } else {
+        await moveTrashedItemToActive(row, newRelative);
+      }
+
+      const upd = await pool.query(
+        `
+        UPDATE cloud_files
+        SET deleted_at = NULL,
+            relative_path = $2,
+            original_name = $3,
+            storage_path = $4,
+            updated_at = NOW()
+        WHERE id = $1
+        RETURNING *
+        `,
+        [row.id, newRelative, relativeBasename(newRelative), newStoragePath],
+      );
+      if (upd.rows[0]) restoredRows.push(upd.rows[0]);
+    }
+
+    await restoreCloudParentDirectories(ownerId, targetRelative);
+    return { success: true, restored: restoredRows };
+  }
+
+  const newStoragePath = await moveTrashedItemToActive(file, targetRelative);
+  const result = await pool.query(
+    `
+    UPDATE cloud_files
+    SET deleted_at = NULL,
+        relative_path = $2,
+        original_name = $3,
+        storage_path = $4,
+        updated_at = NOW()
+    WHERE id = $1 AND owner_id = $5
+    RETURNING *
+    `,
+    [
+      fileId,
+      targetRelative,
+      relativeBasename(targetRelative),
+      newStoragePath,
+      ownerId,
+    ],
+  );
+  await restoreCloudParentDirectories(ownerId, targetRelative);
+  return { success: true, restored: result.rows[0] };
 };
 
 const emptyTrash = async (ownerId) => {
   const trashed = await cloudRepository.purgeTrashFiles(ownerId);
+  const trashRoot = path.resolve(getCloudTrashRoot(ownerId));
   let totalBytesFreed = 0;
 
   for (const file of trashed) {
-    try {
-      const storagePath =
-        file.storage_path || resolveCloudStoragePath(ownerId, file.relative_path);
-      await filesystem.removeDiskFile(storagePath);
-    } catch (err) {
-      console.warn("Could not delete trashed path from disk:", file.relative_path, err.message);
+    const dedicatedTrashPath = resolveCloudTrashPath(ownerId, file.id);
+    await filesystem.removeDiskFile(dedicatedTrashPath).catch(() => {});
+
+    if (file.storage_path) {
+      const resolvedStored = path.resolve(file.storage_path);
+      if (resolvedStored.startsWith(trashRoot + path.sep)) {
+        await filesystem.removeDiskFile(resolvedStored).catch(() => {});
+      } else if (!file.is_directory) {
+        const active = await pool.query(
+          `SELECT id FROM cloud_files WHERE owner_id = $1 AND relative_path = $2 AND deleted_at IS NULL LIMIT 1`,
+          [ownerId, file.relative_path],
+        );
+        if (active.rows.length === 0) {
+          await filesystem.removeDiskFile(resolvedStored).catch(() => {});
+        }
+      }
     }
+
     if (!file.is_directory) {
       totalBytesFreed += Number(file.file_size || 0);
     }
@@ -1215,7 +1459,7 @@ const extractArchive = async (ownerId, relativePath, destination = "") => {
       );
     } else {
       const existing = await pool.query(
-        `SELECT id, file_size FROM cloud_files WHERE owner_id = $1 AND relative_path = $2`,
+        `SELECT id, file_size FROM cloud_files WHERE owner_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
         [ownerId, entryRelative],
       );
 
@@ -1293,7 +1537,7 @@ const compressCloudPaths = async (
   await fs.writeFile(targetDiskPath, buffer);
 
   const existing = await pool.query(
-    `SELECT id FROM cloud_files WHERE owner_id = $1 AND relative_path = $2`,
+    `SELECT id FROM cloud_files WHERE owner_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
     [ownerId, targetRelative],
   );
 

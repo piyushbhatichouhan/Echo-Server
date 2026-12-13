@@ -88,6 +88,7 @@ const updateCloudFile = async (id, data) => {
         mime_type=$5,
         file_size=$6,
         storage_path=$7,
+        deleted_at=NULL,
         updated_at=NOW()
     WHERE id=$1
     RETURNING *
@@ -125,6 +126,7 @@ const deleteFolder = async (ownerId, folderPath) => {
         relative_path = $2
         OR relative_path LIKE $3
       )
+      AND deleted_at IS NULL
     RETURNING
       id,
       relative_path,
@@ -138,15 +140,16 @@ const deleteFolder = async (ownerId, folderPath) => {
   return result.rows;
 };
 
-const softDeleteCloudFile = async (id, ownerId) => {
+const softDeleteCloudFile = async (id, ownerId, storagePath = null) => {
   const result = await pool.query(
     `
     UPDATE cloud_files
-    SET deleted_at = NOW()
-    WHERE id = $1 AND owner_id = $2
+    SET deleted_at = NOW(),
+        storage_path = COALESCE($3, storage_path)
+    WHERE id = $1 AND owner_id = $2 AND deleted_at IS NULL
     RETURNING *
     `,
-    [id, ownerId],
+    [id, ownerId, storagePath],
   );
   return result.rows[0];
 };
@@ -158,6 +161,7 @@ const softDeleteFolder = async (ownerId, folderPath) => {
     SET deleted_at = NOW()
     WHERE owner_id = $1
       AND (relative_path = $2 OR relative_path LIKE $3)
+      AND deleted_at IS NULL
     RETURNING id, relative_path, file_size, storage_path, is_directory
     `,
     [ownerId, folderPath, `${folderPath}/%`],
@@ -201,10 +205,19 @@ const restoreParentDirectories = async (ownerId, relativePath) => {
   if (parentPaths.length > 0) {
     await pool.query(
       `
-      UPDATE cloud_files
+      UPDATE cloud_files c
       SET deleted_at = NULL
-      WHERE owner_id = $1
-        AND relative_path = ANY($2::text[])
+      WHERE c.owner_id = $1
+        AND c.relative_path = ANY($2::text[])
+        AND c.deleted_at IS NOT NULL
+        AND c.is_directory = TRUE
+        AND NOT EXISTS (
+          SELECT 1
+          FROM cloud_files a
+          WHERE a.owner_id = c.owner_id
+            AND a.relative_path = c.relative_path
+            AND a.deleted_at IS NULL
+        )
       `,
       [ownerId, parentPaths],
     );

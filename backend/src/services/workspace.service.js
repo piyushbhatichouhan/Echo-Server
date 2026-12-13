@@ -11,14 +11,22 @@ const {
   ensureProjectWorkspace,
 } = require("../storage/project.storage.manager");
 
-const { getCloudRoot } = require("../storage/cloud.storage.manager");
+const {
+  getCloudRoot,
+  getCloudFilesRoot,
+  getCloudTrashRoot,
+} = require("../storage/cloud.storage.manager");
 
 const getCloudPath = (userId) => {
   return getCloudRoot(userId);
 };
 
 const getCloudFilesPath = (userId) => {
-  return path.join(getCloudPath(userId), "files");
+  return getCloudFilesRoot(userId);
+};
+
+const getCloudTrashPath = (userId) => {
+  return getCloudTrashRoot(userId);
 };
 
 const getProjectPath = (projectId) => {
@@ -57,14 +65,19 @@ const ensureWorkspace = async (projectId) => {
 const ensureCloudWorkspace = async (userId) => {
   const cloudPath = getCloudPath(userId);
   const filesPath = getCloudFilesPath(userId);
+  const trashPath = getCloudTrashPath(userId);
 
   await fs.mkdir(filesPath, {
+    recursive: true,
+  });
+  await fs.mkdir(trashPath, {
     recursive: true,
   });
 
   return {
     cloudPath,
     filesPath,
+    trashPath,
   };
 };
 
@@ -82,5 +95,6 @@ module.exports = {
 
   getCloudPath,
   getCloudFilesPath,
+  getCloudTrashPath,
   ensureCloudWorkspace,
 };

@@ -14,6 +14,10 @@ const getProjectFilesRoot = (projectId) => {
   return path.join(getProjectRoot(projectId), "files");
 };
 
+const getProjectTrashRoot = (projectId) => {
+  return path.join(getProjectRoot(projectId), "trash");
+};
+
 const getProjectBuildRoot = (projectId) => {
   return path.join(getProjectRoot(projectId), "build");
 };
@@ -38,9 +42,27 @@ const resolveProjectStoragePath = (projectId, relativePath) => {
   return resolved;
 };
 
+const resolveProjectTrashPath = (projectId, fileId) => {
+  const root = path.resolve(getProjectTrashRoot(projectId));
+  const cleanId = String(fileId || "").replace(/[\\/]/g, "");
+  if (!cleanId) {
+    const error = new Error("Invalid trash file identifier");
+    error.status = 400;
+    throw error;
+  }
+  const resolved = path.resolve(root, cleanId);
+  if (!resolved.startsWith(root + path.sep)) {
+    const error = new Error("Path traversal detected");
+    error.status = 400;
+    throw error;
+  }
+  return resolved;
+};
+
 const ensureProjectWorkspace = async (projectId) => {
   const projectRoot = getProjectRoot(projectId);
   const filesRoot = getProjectFilesRoot(projectId);
+  const trashRoot = getProjectTrashRoot(projectId);
   const buildRoot = getProjectBuildRoot(projectId);
   const runtimeRoot = getProjectRuntimeRoot(projectId);
   const logsRoot = getProjectLogsRoot(projectId);
@@ -48,6 +70,7 @@ const ensureProjectWorkspace = async (projectId) => {
   const directories = [
     projectRoot,
     filesRoot,
+    trashRoot,
     buildRoot,
     runtimeRoot,
     logsRoot,
@@ -74,10 +97,12 @@ module.exports = {
 
   getProjectRoot,
   getProjectFilesRoot,
+  getProjectTrashRoot,
   getProjectBuildRoot,
   getProjectRuntimeRoot,
   getProjectLogsRoot,
 
   resolveProjectStoragePath,
+  resolveProjectTrashPath,
   ensureProjectWorkspace,
 };

@@ -1,5 +1,8 @@
 const path = require("path");
-const { getCloudRoot } = require("../storage/cloud.storage.manager");
+const {
+  getCloudRoot,
+  resolveCloudTrashPath,
+} = require("../storage/cloud.storage.manager");
 
 const resolveCloudStoragePath = (ownerId, relativePath) => {
   const root = path.resolve(getCloudRoot(ownerId), "files");
@@ -15,4 +18,5 @@ const resolveCloudStoragePath = (ownerId, relativePath) => {
 
 module.exports = {
   resolveCloudStoragePath,
+  resolveCloudTrashPath,
 };

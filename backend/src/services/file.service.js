@@ -6,7 +6,9 @@ const verifyProjectOwnership = (projectId, ownerId) =>
   projectService.verifyProjectOwnership(projectId, ownerId);
 const {
   getProjectFilesRoot,
+  getProjectTrashRoot,
   resolveProjectStoragePath,
+  resolveProjectTrashPath,
   getProjectRoot,
 } = require("../storage/project.storage.manager");
 const storage = require("../config/storage");
@@ -30,6 +32,17 @@ const {
 } = require("../utils/relativePath");
 const { ZipArchive } = require("archiver");
 const AdmZip = require("adm-zip");
+
+const moveFileIfExists = async (src, dest) => {
+  if (!src || src === dest) return false;
+  const exists = await fs
+    .access(src)
+    .then(() => true)
+    .catch(() => false);
+  if (!exists) return false;
+  await filesystem.moveUploadedFile(src, dest);
+  return true;
+};
 
 const saveFile = async (projectId, ownerId, file) => {
   const projectService = require("./project.service");
@@ -55,6 +68,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
         project_id = $1
     AND
         relative_path = $2
+    AND
+        deleted_at IS NULL
     `,
     [projectId, relativePath],
   );
@@ -219,7 +234,8 @@ const deleteFile = async (fileId, ownerId) => {
         f.storage_path,
         f.relative_path,
         f.is_directory,
-        f.file_size
+        f.file_size,
+        f.deleted_at
     FROM files f
     INNER JOIN projects p
         ON p.id = f.project_id
@@ -256,29 +272,50 @@ const deleteFile = async (fileId, ownerId) => {
         FROM files
         WHERE project_id = $1
           AND (relative_path = $2 OR relative_path LIKE $3)
+          AND (deleted_at IS NULL OR id = $4)
         `,
-        [file.project_id, file.relative_path, `${dirPrefix}%`],
+        [file.project_id, file.relative_path, `${dirPrefix}%`, file.id],
       );
       const freedBytes = Number(sizeRes.rows[0]?.total_size || 0);
 
-      await client.query(
-        `
-    DELETE FROM files
-    WHERE
-        project_id = $1
-    AND
-        (relative_path = $2 OR relative_path LIKE $3)
-    `,
-        [file.project_id, file.relative_path, `${dirPrefix}%`],
-      );
+      if (file.deleted_at) {
+        const deletedChildren = await client.query(
+          `
+          DELETE FROM files
+          WHERE project_id = $1
+            AND deleted_at IS NOT NULL
+            AND (relative_path = $2 OR relative_path LIKE $3)
+          RETURNING id
+          `,
+          [file.project_id, file.relative_path, `${dirPrefix}%`],
+        );
+        for (const child of deletedChildren.rows) {
+          await filesystem
+            .removeDiskFile(resolveProjectTrashPath(file.project_id, child.id))
+            .catch(() => {});
+        }
+      } else {
+        await client.query(
+          `
+      DELETE FROM files
+      WHERE
+          project_id = $1
+      AND
+          (relative_path = $2 OR relative_path LIKE $3)
+      AND
+          deleted_at IS NULL
+      `,
+          [file.project_id, file.relative_path, `${dirPrefix}%`],
+        );
 
-      try {
-        await fs.rm(storagePath, {
-          recursive: true,
-          force: true,
-        });
-      } catch (err) {
-        console.warn("Could not delete directory from disk:", storagePath, err.message);
+        try {
+          await fs.rm(storagePath, {
+            recursive: true,
+            force: true,
+          });
+        } catch (err) {
+          console.warn("Could not delete directory from disk:", storagePath, err.message);
+        }
       }
 
       if (freedBytes > 0) {
@@ -293,10 +330,22 @@ const deleteFile = async (fileId, ownerId) => {
         [file.id],
       );
 
-      try {
-        await filesystem.removeDiskFile(storagePath);
-      } catch (err) {
-        console.warn("Could not delete file from disk:", storagePath, err.message);
+      if (file.deleted_at) {
+        const trashPath = resolveProjectTrashPath(file.project_id, file.id);
+        await filesystem.removeDiskFile(trashPath).catch(() => {});
+        const trashRoot = path.resolve(getProjectTrashRoot(file.project_id));
+        if (
+          file.storage_path &&
+          path.resolve(file.storage_path).startsWith(trashRoot + path.sep)
+        ) {
+          await filesystem.removeDiskFile(file.storage_path).catch(() => {});
+        }
+      } else {
+        try {
+          await filesystem.removeDiskFile(storagePath);
+        } catch (err) {
+          console.warn("Could not delete file from disk:", storagePath, err.message);
+        }
       }
 
       const freedBytes = Number(file.file_size || 0);
@@ -390,6 +439,8 @@ const loadFileContent = async (fileId, ownerId) => {
         f.id = $1
     AND
         p.owner_id = $2
+    AND
+        f.deleted_at IS NULL
     `,
     [fileId, ownerId],
   );
@@ -431,6 +482,8 @@ const updateFileContent = async (fileId, ownerId, content) => {
       f.id = $1
   AND
       p.owner_id = $2
+  AND
+      f.deleted_at IS NULL
   `,
     [fileId, ownerId],
   );
@@ -496,6 +549,24 @@ const verifyProjectOwnership = (projectId, ownerId) =>
   projectService.verifyProjectOwnership(projectId, ownerId);
   await verifyProjectOwnership(projectId, ownerId);
 
+  if (oldPath !== newPath) {
+    const conflict = await pool.query(
+      `
+      SELECT id
+      FROM files
+      WHERE project_id = $1
+        AND relative_path = $2
+        AND deleted_at IS NULL
+      `,
+      [projectId, newPath],
+    );
+    if (conflict.rows.length > 0) {
+      const error = new Error("A file or folder with this name already exists.");
+      error.status = 409;
+      throw error;
+    }
+  }
+
   const oldStoragePath = resolveProjectStoragePath(projectId, oldPath);
 
   const newStoragePath = resolveProjectStoragePath(projectId, newPath);
@@ -516,6 +587,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
           project_id = $1
       AND
           relative_path = $5
+      AND
+          deleted_at IS NULL
       `,
       [projectId, newPath, relativeBasename(newPath), newStoragePath, oldPath],
     );
@@ -531,6 +604,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
         project_id = $1
     AND
         (relative_path = $2 OR relative_path LIKE $3)
+    AND
+        deleted_at IS NULL
     `,
     [projectId, oldPath, `${oldPath}/%`],
   );
@@ -571,6 +646,16 @@ const verifyProjectOwnership = (projectId, ownerId) =>
   projectService.verifyProjectOwnership(projectId, ownerId);
   await verifyProjectOwnership(projectId, ownerId);
 
+  const existingFolder = await pool.query(
+    `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
+    [projectId, relativePath],
+  );
+  if (existingFolder.rows.length > 0) {
+    const error = new Error("A file or folder with this name already exists.");
+    error.status = 409;
+    throw error;
+  }
+
   const folderPath = resolveProjectStoragePath(projectId, relativePath);
 
   await filesystem.ensureDirectory(folderPath);
@@ -606,6 +691,16 @@ const createEmptyFile = async (projectId, ownerId, relativePath) => {
 const verifyProjectOwnership = (projectId, ownerId) =>
   projectService.verifyProjectOwnership(projectId, ownerId);
   await verifyProjectOwnership(projectId, ownerId);
+
+  const existingEmpty = await pool.query(
+    `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
+    [projectId, relativePath],
+  );
+  if (existingEmpty.rows.length > 0) {
+    const error = new Error("A file or folder with this name already exists.");
+    error.status = 409;
+    throw error;
+  }
 
   const fullPath = resolveProjectStoragePath(projectId, relativePath);
 
@@ -658,23 +753,62 @@ const verifyProjectOwnership = (projectId, ownerId) =>
 
   if (!permanent) {
     if (type === "file") {
-      await pool.query(
+      const activeFile = await pool.query(
         `
-        UPDATE files
-        SET deleted_at = NOW()
-        WHERE project_id = $1 AND relative_path = $2
+        SELECT id, relative_path
+        FROM files
+        WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL
         `,
         [projectId, relativePath],
       );
+
+      if (activeFile.rows.length > 0) {
+        const row = activeFile.rows[0];
+        const srcDiskPath = resolveProjectStoragePath(projectId, row.relative_path);
+        const trashDiskPath = resolveProjectTrashPath(projectId, row.id);
+        await moveFileIfExists(srcDiskPath, trashDiskPath);
+
+        await pool.query(
+          `
+          UPDATE files
+          SET deleted_at = NOW(),
+              storage_path = $2
+          WHERE id = $1
+          `,
+          [row.id, trashDiskPath],
+        );
+      }
     } else {
-      await pool.query(
+      const activeRows = await pool.query(
         `
-        UPDATE files
-        SET deleted_at = NOW()
-        WHERE project_id = $1 AND (relative_path = $2 OR relative_path LIKE $3)
+        SELECT id, relative_path, is_directory
+        FROM files
+        WHERE project_id = $1
+          AND (relative_path = $2 OR relative_path LIKE $3)
+          AND deleted_at IS NULL
         `,
         [projectId, relativePath, `${dirPrefix}%`],
       );
+
+      for (const row of activeRows.rows) {
+        const trashDiskPath = resolveProjectTrashPath(projectId, row.id);
+        if (!row.is_directory) {
+          const srcDiskPath = resolveProjectStoragePath(projectId, row.relative_path);
+          await moveFileIfExists(srcDiskPath, trashDiskPath);
+        }
+        await pool.query(
+          `
+          UPDATE files
+          SET deleted_at = NOW(),
+              storage_path = $2
+          WHERE id = $1
+          `,
+          [row.id, trashDiskPath],
+        );
+      }
+
+      const activeFolderPath = resolveProjectStoragePath(projectId, relativePath);
+      await fs.rm(activeFolderPath, { recursive: true, force: true }).catch(() => {});
     }
     return { success: true, movedToTrash: true };
   }
@@ -688,6 +822,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
           project_id = $1
       AND
           relative_path = $2
+      AND
+          deleted_at IS NULL
       `,
       [projectId, relativePath],
     );
@@ -739,6 +875,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
     FROM files
     WHERE project_id = $1
       AND (relative_path = $2 OR relative_path LIKE $3)
+      AND deleted_at IS NULL
     `,
     [projectId, relativePath, `${dirPrefix}%`],
   );
@@ -765,6 +902,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
         project_id = $1
     AND
         (relative_path = $2 OR relative_path LIKE $3)
+    AND
+        deleted_at IS NULL
     `,
     [projectId, relativePath, `${dirPrefix}%`],
   );
@@ -865,6 +1004,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
             project_id = $1
         AND
             relative_path = $2
+        AND
+            deleted_at IS NULL
         `,
         [projectId, sourceRelative],
       );
@@ -921,6 +1062,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
             project_id = $1
         AND
             (relative_path = $2 OR relative_path LIKE $3)
+        AND
+            deleted_at IS NULL
         ORDER BY LENGTH(relative_path)
         `,
         [projectId, sourceRelative, `${sourceRelative}/%`],
@@ -1017,6 +1160,8 @@ const verifyProjectOwnership = (projectId, ownerId) =>
           project_id = $1
       AND
           relative_path = $2
+      AND
+          deleted_at IS NULL
       `,
       [projectId, destinationRelative],
     );
@@ -1065,6 +1210,7 @@ const generateDuplicatePath = async (projectId, relativePath) => {
       FROM files
       WHERE project_id = $1
       AND relative_path = $2
+      AND deleted_at IS NULL
       `,
       [projectId, candidate],
     );
@@ -1103,6 +1249,8 @@ const getFileForDownload = async (fileId, ownerId) => {
         f.id = $1
     AND
         p.owner_id = $2
+    AND
+        f.deleted_at IS NULL
     `,
     [fileId, ownerId],
   );
@@ -1208,13 +1356,14 @@ const verifyProjectOwnership = (projectId, ownerId) =>
       FROM files
       WHERE project_id = $1
         AND relative_path = $2
+        AND deleted_at IS NULL
       `,
       [projectId, relativePath],
     );
 
     if (result.rows.length === 0) {
       const folderRes = await pool.query(
-        `SELECT * FROM files WHERE project_id = $1 AND (relative_path = $2 OR relative_path LIKE $3) LIMIT 1`,
+        `SELECT * FROM files WHERE project_id = $1 AND (relative_path = $2 OR relative_path LIKE $3) AND deleted_at IS NULL LIMIT 1`,
         [projectId, relativePath, `${relativePath}/%`],
       );
       if (folderRes.rows.length > 0) {
@@ -1248,6 +1397,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
       COALESCE(SUM(CASE WHEN is_directory = FALSE THEN file_size ELSE 0 END), 0) AS total_bytes
     FROM files
     WHERE project_id = $1
+      AND deleted_at IS NULL
     `,
     [projectId],
   );
@@ -1322,7 +1472,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
       );
     } else {
       const existing = await pool.query(
-        `SELECT id, file_size FROM files WHERE project_id = $1 AND relative_path = $2`,
+        `SELECT id, file_size FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
         [projectId, entryRelative],
       );
 
@@ -1385,23 +1535,48 @@ const restoreProjectParentDirectories = async (projectId, relativePath) => {
   const parts = String(relativePath).split("/").filter(Boolean);
   if (parts.length <= 1) return;
 
-  const parentPaths = [];
   let cur = "";
   for (let i = 0; i < parts.length - 1; i++) {
     cur = cur ? `${cur}/${parts[i]}` : parts[i];
-    parentPaths.push(cur);
-  }
+    const dirStoragePath = resolveProjectStoragePath(projectId, cur);
+    await filesystem.ensureDirectory(dirStoragePath);
 
-  if (parentPaths.length > 0) {
-    await pool.query(
-      `
-      UPDATE files
-      SET deleted_at = NULL
-      WHERE project_id = $1
-        AND relative_path = ANY($2::text[])
-      `,
-      [projectId, parentPaths],
+    const active = await pool.query(
+      `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL LIMIT 1`,
+      [projectId, cur],
     );
+    if (active.rows.length > 0) continue;
+
+    const trashedDir = await pool.query(
+      `
+      SELECT id
+      FROM files
+      WHERE project_id = $1
+        AND relative_path = $2
+        AND is_directory = TRUE
+        AND deleted_at IS NOT NULL
+      ORDER BY deleted_at DESC
+      LIMIT 1
+      `,
+      [projectId, cur],
+    );
+
+    if (trashedDir.rows.length > 0) {
+      await pool.query(
+        `UPDATE files SET deleted_at = NULL, storage_path = $2 WHERE id = $1`,
+        [trashedDir.rows[0].id, dirStoragePath],
+      );
+    } else {
+      await pool.query(
+        `
+        INSERT INTO files
+        (project_id, original_name, relative_path, stored_name, mime_type, file_size, storage_path, is_directory)
+        VALUES ($1, $2, $3, NULL, NULL, 0, $4, TRUE)
+        ON CONFLICT DO NOTHING
+        `,
+        [projectId, parts[i], cur, dirStoragePath],
+      );
+    }
   }
 };
 
@@ -1412,7 +1587,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
   await verifyProjectOwnership(projectId, ownerId);
 
   const fileRes = await pool.query(
-    `SELECT * FROM files WHERE id = $1 AND project_id = $2`,
+    `SELECT * FROM files WHERE id = $1 AND project_id = $2 AND deleted_at IS NOT NULL`,
     [fileId, projectId],
   );
   if (fileRes.rows.length === 0) {
@@ -1421,36 +1596,101 @@ const verifyProjectOwnership = (projectId, ownerId) =>
     throw error;
   }
   const file = fileRes.rows[0];
+  const targetRelative = await generateDuplicatePath(projectId, file.relative_path);
+  const trashRoot = path.resolve(getProjectTrashRoot(projectId));
+
+  const moveTrashedItemToActive = async (row, destRelative) => {
+    const destDiskPath = resolveProjectStoragePath(projectId, destRelative);
+    const preferredTrashPath = resolveProjectTrashPath(projectId, row.id);
+    if (await moveFileIfExists(preferredTrashPath, destDiskPath)) return destDiskPath;
+
+    // Backward compatibility for legacy trashed rows whose storage_path was in files/
+    if (row.storage_path) {
+      const resolvedStored = path.resolve(row.storage_path);
+      const isInTrash = resolvedStored.startsWith(trashRoot + path.sep);
+      const activeSamePath = await pool.query(
+        `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL LIMIT 1`,
+        [projectId, row.relative_path],
+      );
+      if (isInTrash || activeSamePath.rows.length === 0) {
+        await moveFileIfExists(resolvedStored, destDiskPath);
+      }
+    }
+    return destDiskPath;
+  };
 
   if (file.is_directory) {
     const dirPrefix = file.relative_path.endsWith("/")
       ? file.relative_path
       : `${file.relative_path}/`;
 
-    const result = await pool.query(
+    const trashedRows = await pool.query(
       `
-      UPDATE files
-      SET deleted_at = NULL
+      SELECT *
+      FROM files
       WHERE project_id = $1
+        AND deleted_at IS NOT NULL
         AND (relative_path = $2 OR relative_path LIKE $3)
-      RETURNING *
+      ORDER BY LENGTH(relative_path) ASC
       `,
       [projectId, file.relative_path, `${dirPrefix}%`],
     );
-    await restoreProjectParentDirectories(projectId, file.relative_path);
-    return { success: true, restored: result.rows };
+
+    const restoredRows = [];
+    await filesystem.ensureDirectory(resolveProjectStoragePath(projectId, targetRelative));
+
+    for (const row of trashedRows.rows) {
+      const newRelative =
+        row.relative_path === file.relative_path
+          ? targetRelative
+          : targetRelative + row.relative_path.substring(file.relative_path.length);
+      const newStoragePath = resolveProjectStoragePath(projectId, newRelative);
+
+      if (row.is_directory) {
+        await filesystem.ensureDirectory(newStoragePath);
+      } else {
+        await moveTrashedItemToActive(row, newRelative);
+      }
+
+      const upd = await pool.query(
+        `
+        UPDATE files
+        SET deleted_at = NULL,
+            relative_path = $2,
+            original_name = $3,
+            storage_path = $4
+        WHERE id = $1
+        RETURNING *
+        `,
+        [row.id, newRelative, relativeBasename(newRelative), newStoragePath],
+      );
+      if (upd.rows[0]) restoredRows.push(upd.rows[0]);
+    }
+
+    await restoreProjectParentDirectories(projectId, targetRelative);
+    return { success: true, restored: restoredRows };
   }
 
+  const newStoragePath = await moveTrashedItemToActive(file, targetRelative);
   const result = await pool.query(
     `
     UPDATE files
-    SET deleted_at = NULL
-    WHERE id = $1 AND project_id = $2
+    SET deleted_at = NULL,
+        relative_path = $2,
+        original_name = $3,
+        storage_path = $4
+    WHERE id = $1 AND project_id = $5
     RETURNING *
     `,
-    [fileId, projectId],
+    [
+      fileId,
+      targetRelative,
+      relativeBasename(targetRelative),
+      newStoragePath,
+      projectId,
+    ],
   );
-  await restoreProjectParentDirectories(projectId, file.relative_path);
+  await restoreProjectParentDirectories(projectId, targetRelative);
   return { success: true, restored: result.rows[0] };
 };
 
@@ -1470,22 +1710,30 @@ const verifyProjectOwnership = (projectId, ownerId) =>
   );
 
   const trashed = result.rows;
+  const trashRoot = path.resolve(getProjectTrashRoot(projectId));
   let totalBytesFreed = 0;
 
   for (const file of trashed) {
-    const storagePath = resolveProjectStoragePath(projectId, file.relative_path);
-    if (file.is_directory) {
-      try {
-        await fs.rm(storagePath, { recursive: true, force: true });
-      } catch (err) {
-        console.warn("Could not delete trashed folder from disk:", storagePath, err.message);
+    const dedicatedTrashPath = resolveProjectTrashPath(projectId, file.id);
+    await filesystem.removeDiskFile(dedicatedTrashPath).catch(() => {});
+
+    if (file.storage_path) {
+      const resolvedStored = path.resolve(file.storage_path);
+      if (resolvedStored.startsWith(trashRoot + path.sep)) {
+        await filesystem.removeDiskFile(resolvedStored).catch(() => {});
+      } else if (!file.is_directory) {
+        // Legacy trashed file inside files/: only delete if no active file occupies that path
+        const active = await pool.query(
+          `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL LIMIT 1`,
+          [projectId, file.relative_path],
+        );
+        if (active.rows.length === 0) {
+          await filesystem.removeDiskFile(resolvedStored).catch(() => {});
+        }
       }
-    } else {
-      try {
-        await filesystem.removeDiskFile(storagePath);
-      } catch (err) {
-        console.warn("Could not delete trashed file from disk:", storagePath, err.message);
-      }
+    }
+
+    if (!file.is_directory) {
       totalBytesFreed += Number(file.file_size || 0);
     }
   }
@@ -1558,7 +1806,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
   await fs.writeFile(targetDiskPath, buffer);
 
   const existing = await pool.query(
-    `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2`,
+    `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
     [projectId, targetRelative],
   );
 
@@ -1702,7 +1950,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
       await filesystem.copyFile(srcStorage, targetStorage);
 
       const origRes = await pool.query(
-        `SELECT * FROM files WHERE project_id = $1 AND relative_path = $2`,
+        `SELECT * FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
         [projectId, srcRelative],
       );
       const orig = origRes.rows[0] || {};
@@ -1711,7 +1959,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
         `INSERT INTO cloud_files
          (owner_id, original_name, relative_path, stored_name, mime_type, file_size, storage_path, is_directory)
          VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)
-         ON CONFLICT (owner_id, relative_path) DO UPDATE
+         ON CONFLICT (owner_id, relative_path) WHERE deleted_at IS NULL DO UPDATE
          SET file_size = EXCLUDED.file_size, storage_path = EXCLUDED.storage_path, deleted_at = NULL, updated_at = NOW()`,
         [
           ownerId,
@@ -1781,7 +2029,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
         const subStorage = resolveProjectStoragePath(projectId, subRel);
 
         const existingSub = await pool.query(
-          `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2`,
+          `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
           [projectId, subRel],
         );
 
@@ -1819,13 +2067,13 @@ const verifyProjectOwnership = (projectId, ownerId) =>
       await filesystem.copyFile(srcStorage, targetStorage);
 
       const origRes = await pool.query(
-        `SELECT * FROM cloud_files WHERE owner_id = $1 AND relative_path = $2`,
+        `SELECT * FROM cloud_files WHERE owner_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
         [ownerId, srcRelative],
       );
       const orig = origRes.rows[0] || {};
 
       const existingFile = await pool.query(
-        `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2`,
+        `SELECT id FROM files WHERE project_id = $1 AND relative_path = $2 AND deleted_at IS NULL`,
         [projectId, targetRelative],
       );
 
