@@ -103,7 +103,8 @@ function buildStaticNginxSetupCommand() {
     "root /usr/share/nginx/html;",
     "index index.html;",
     "location / { try_files $uri $uri/ /index.html; }",
-    `location ~* ${staticExtPattern} { expires off; add_header Cache-Control "public, max-age=0, must-revalidate"; try_files $uri =404; }`,
+    `location ~* ${staticExtPattern} { expires off; add_header Cache-Control "public, max-age=0, must-revalidate"; add_header Cloudflare-CDN-Cache-Control "no-store"; error_page 404 @asset_404; try_files $uri =404; }`,
+    'location @asset_404 { add_header Cache-Control "no-store, no-cache, must-revalidate" always; add_header Cloudflare-CDN-Cache-Control "no-store" always; return 404; }',
     "}",
   ].join(" ");
 
