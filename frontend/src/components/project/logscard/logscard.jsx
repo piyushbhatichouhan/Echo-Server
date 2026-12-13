@@ -32,7 +32,6 @@ export default function LogsCard({
   isConnected = true,
 }) {
   const containerRef = useRef(null);
-  const bottomRef = useRef(null);
 
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -192,10 +191,10 @@ export default function LogsCard({
     }
   }, [logs]);
 
-  // Handle auto-scrolling
+  // Keep auto-scrolling scoped to the log container so opening Overview never scrolls the page
   useEffect(() => {
-    if (autoScroll && bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: "smooth" });
+    if (autoScroll && containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
     }
   }, [filteredLogs, autoScroll]);
 
@@ -211,7 +210,9 @@ export default function LogsCard({
 
   const scrollToBottom = () => {
     setAutoScroll(true);
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    }
   };
 
   const handleCopyLogs = () => {
@@ -529,7 +530,6 @@ export default function LogsCard({
                 );
               })
             )}
-            <div ref={bottomRef} />
           </div>
 
           {/* Floating resume auto-scroll button when scrolled up */}
