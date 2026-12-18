@@ -159,51 +159,43 @@ export default function Dashboard() {
       {/* Primary Metrics Grid */}
       <div className="dashboard-stats-grid">
         <StatCard
-          title="Active Projects"
+          title="Projects"
           value={dashboard?.overview?.projects ?? 0}
-          subtitle="Configured application workspaces"
-          icon={<Layers size={22} />}
-          badge={`${dashboard?.overview?.running ?? 0} running`}
+          subtitle="Configured workloads"
+          icon={<Layers size={18} />}
+          badge={`${dashboard?.overview?.running ?? 0} active`}
           badgeVariant={(dashboard?.overview?.running ?? 0) > 0 ? "success" : "default"}
           onClick={() => navigate("/projects")}
         />
 
         <StatCard
-          title="Live Instances"
+          title="Running Containers"
           value={dashboard?.overview?.running ?? 0}
-          subtitle="Running containerized workloads"
-          icon={<Cpu size={22} />}
+          subtitle="Active runtime instances"
+          icon={<Cpu size={18} />}
           variant="success"
-          badge={
-            (dashboard?.overview?.running ?? 0) > 0
-              ? "All Systems Live"
-              : "No Containers Active"
-          }
-          badgeVariant={(dashboard?.overview?.running ?? 0) > 0 ? "success" : "default"}
           onClick={() => navigate("/projects")}
         />
 
         <StatCard
-          title="Total Releases"
+          title="Deployments"
           value={dashboard?.overview?.deployments ?? 0}
-          subtitle="Historical container deployments"
-          icon={<Rocket size={22} />}
-          badge="CI/CD Pipeline"
-          badgeVariant="accent"
+          subtitle="Total recorded builds"
+          icon={<Rocket size={18} />}
         />
 
         <StatCard
-          title="Storage Allocated"
+          title="Storage Used"
           value={quotaDisplay}
           subtitle={
             freeBytes != null
-              ? `${formatBytes(freeBytes)} remaining capacity`
-              : "Cloud & workspace storage"
+              ? `${formatBytes(freeBytes)} available`
+              : "Workspace & cloud storage"
           }
-          icon={<HardDrive size={22} />}
+          icon={<HardDrive size={18} />}
           progress={storagePercentage}
-          badge={limitBytes ? `${storagePercentage}%` : "Unlimited"}
-          badgeVariant={storagePercentage > 85 ? "warning" : "accent"}
+          badge={limitBytes ? `${storagePercentage}%` : "No cap"}
+          badgeVariant={storagePercentage > 85 ? "warning" : "default"}
           onClick={() => navigate("/cloud-storage")}
         />
       </div>

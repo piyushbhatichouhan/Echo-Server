@@ -413,7 +413,6 @@ export default function ManageUsers() {
                     <div className="user-title-row">
                       <h3 className="user-name">{u.username}</h3>
                       <span className={`user-status-pill ${statusClass}`}>
-                        <span className="status-ping-dot" />
                         {statusLabel}
                       </span>
                       {u.can_custom_subdomain && (

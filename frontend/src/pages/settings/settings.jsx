@@ -442,14 +442,14 @@ export default function Settings() {
         <div className="settings-card">
           <div className="settings-theme-header">
             <div>
-              <span className="settings-theme-heading">Theme Palette</span>
+              <span className="settings-theme-heading">Interface Theme</span>
               <p className="settings-theme-sub">
-                Select your preferred visual atmosphere. The theme applies instantly across all consoles, dashboards, code viewers, and storage managers.
+                Choose a console palette across dashboards, code viewers, and project workspaces.
               </p>
             </div>
             <div className="settings-theme-active-tag">
               <span>Active:</span>
-              <strong>{themes.find((t) => t.id === currentTheme)?.name || "Dark Grey"}</strong>
+              <strong>{themes.find((t) => t.id === currentTheme)?.name || "Graphite"}</strong>
             </div>
           </div>
 

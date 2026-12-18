@@ -32,8 +32,8 @@ const ENGINE_DETAILS = {
     name: "PostgreSQL",
     color: "#336791",
     badgeClass: "engine-postgres",
-    icon: "🐘",
-    description: "Enterprise-grade relational SQL database with JSON support.",
+    icon: "PG",
+    description: "Relational SQL database with JSONB indexing support.",
     defaultPort: 5432,
     defaultVersion: "17-alpine",
     versions: ["17-alpine", "16-alpine", "15-alpine"],
@@ -42,8 +42,8 @@ const ENGINE_DETAILS = {
     name: "Redis",
     color: "#dc382d",
     badgeClass: "engine-redis",
-    icon: "⚡",
-    description: "Ultra-fast in-memory data store, cache, and message broker.",
+    icon: "RD",
+    description: "In-memory key-value store, cache, and message broker.",
     defaultPort: 6379,
     defaultVersion: "7-alpine",
     versions: ["7-alpine", "6-alpine"],
@@ -52,8 +52,8 @@ const ENGINE_DETAILS = {
     name: "MySQL",
     color: "#00758f",
     badgeClass: "engine-mysql",
-    icon: "🐬",
-    description: "World's most popular open-source relational database engine.",
+    icon: "MY",
+    description: "Open-source relational SQL database engine.",
     defaultPort: 3306,
     defaultVersion: "8.0",
     versions: ["8.0", "5.7"],
@@ -62,8 +62,8 @@ const ENGINE_DETAILS = {
     name: "MongoDB",
     color: "#13aa52",
     badgeClass: "engine-mongo",
-    icon: "🍃",
-    description: "Scalable NoSQL document database storing BSON JSON records.",
+    icon: "MG",
+    description: "NoSQL document database storing BSON records.",
     defaultPort: 27017,
     defaultVersion: "7.0",
     versions: ["7.0", "6.0"],
@@ -509,12 +509,9 @@ export default function ProjectDatabases({ projectId }) {
               <div className="eh-modal-notice">
                 <AlertCircle size={18} />
                 <div>
-                  <strong>Zero-Config Automated Injection</strong>
+                  <strong>Automatic Environment Injection</strong>
                   <p>
-                    Upon provisioning, this database container will be launched
-                    with a dedicated Docker storage volume. Connection strings
-                    (e.g. <code>DATABASE_URL</code>, <code>REDIS_URL</code>) are
-                    automatically injected into your project's environment variables.
+                    Provisioned containers launch with a dedicated storage volume, and connection strings (e.g. <code>DATABASE_URL</code>, <code>REDIS_URL</code>) are added to your project environment.
                   </p>
                 </div>
               </div>

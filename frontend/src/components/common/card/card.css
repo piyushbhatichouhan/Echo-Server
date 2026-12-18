@@ -1,41 +1,39 @@
 .eh-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: border-color var(--transition-fast);
+}
 
-    background: var(--bg-secondary);
-
-    border: 1px solid var(--border);
-
-    border-radius: var(--radius);
-
-    box-shadow: var(--shadow);
-
-    overflow: hidden;
-
-} 
+.eh-card:hover {
+  border-color: var(--border-glow);
+}
 
 .eh-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 12px;
+}
 
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    padding: 20px;
-
-    border-bottom: 1px solid var(--border);
-
+.eh-card-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .eh-card-body {
-    padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 @media (max-width: 480px) {
-    .eh-card-header {
-        padding: 14px 16px;
-    }
-
-    .eh-card-body {
-        padding: 14px 16px;
-    }
-}
+  .eh-card {
+    padding: 16px;
+  }
+}

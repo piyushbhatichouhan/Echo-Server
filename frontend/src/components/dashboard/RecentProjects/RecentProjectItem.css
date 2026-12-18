@@ -4,30 +4,26 @@
   justify-content: space-between;
   gap: 14px;
   padding: 18px 20px;
-  border: 1px solid var(--border-subtle, var(--border));
-  border-radius: var(--radius, 14px);
-  background: var(--bg-card-gradient, var(--bg-card));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
   position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(8px);
   box-shadow: var(--shadow);
 }
 
 .eh-recent-project:hover {
+  background: var(--bg-card-hover);
   border-color: var(--border-glow);
-  box-shadow: var(--shadow-hover), var(--glow);
-  transform: translateY(-2px);
 }
 
 .eh-recent-project--running {
-  border-color: rgba(16, 185, 129, 0.25);
+  border-color: var(--border);
 }
 
 .eh-recent-project--running:hover {
-  border-color: rgba(16, 185, 129, 0.45);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(16, 185, 129, 0.18);
+  border-color: var(--border-glow);
 }
 
 .eh-recent-project-top {

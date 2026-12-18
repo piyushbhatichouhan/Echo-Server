@@ -467,7 +467,7 @@ export default function ProjectDomains({
                 <strong>Same Cloudflare Account:</strong> In Cloudflare Zero Trust → Tunnels, add your custom domain as a <strong>Public Hostname</strong> pointing to <code>http://echo-router:8080</code> (or <code>localhost:80</code>).
               </li>
               <li>
-                <strong>External / Third-Party Domain:</strong> Add a <strong>CNAME</strong> pointing to <code>{baseDomainTarget}</code>. Configure Cloudflare Custom Hostnames on your base domain for zero-config automatic SSL and proxying.
+                <strong>External / Third-Party Domain:</strong> Add a <strong>CNAME</strong> pointing to <code>{baseDomainTarget}</code>. Configure Cloudflare Custom Hostnames on your base domain for automatic TLS and proxying.
               </li>
             </ul>
           </div>
@@ -476,9 +476,9 @@ export default function ProjectDomains({
         <div className="eh-dns-callout">
           <ShieldCheck size={20} className="eh-accent-green" />
           <div>
-            <strong>Automated Zero-Config SSL Provisioning</strong>
+            <strong>Automatic TLS Provisioning</strong>
             <p>
-              Once your DNS propagates, EchoServer automatically provisions a 2048-bit RSA TLS certificate and binds it into the Edge Router SNI cache. No certbot scripts or port forwarding required.
+              Once your DNS propagates, EchoServer automatically provisions a 2048-bit RSA TLS certificate and binds it into the edge router SNI cache. No manual certbot configuration required.
             </p>
           </div>
         </div>
@@ -530,7 +530,7 @@ export default function ProjectDomains({
               <div className="eh-ssl-guarantee-box">
                 <Lock size={16} className="eh-accent-green" />
                 <span>
-                  <strong>Zero-Config HTTPS Included:</strong> A 2048-bit RSA SSL/TLS certificate will be generated and renewed automatically for this domain.
+                  <strong>Automatic HTTPS:</strong> A 2048-bit RSA TLS certificate is generated and renewed automatically for this domain.
                 </span>
               </div>
 
