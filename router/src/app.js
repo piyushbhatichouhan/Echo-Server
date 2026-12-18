@@ -63,6 +63,10 @@ app.get("/.well-known/acme-challenge/:token", async (req, res) => {
 // Response Helper: Clean HTML Error Pages vs. API JSON
 // -----------------------------------------------------------------------------
 const renderError = (req, res, { status, badge, badgeClass, title, message }) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Cloudflare-CDN-Cache-Control", "no-store");
+
   const isHtml = (req.headers?.accept || "").includes("text/html");
 
   if (!isHtml) {

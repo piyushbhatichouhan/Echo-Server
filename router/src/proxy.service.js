@@ -18,47 +18,57 @@ const hashIp = (ip) => {
     .substring(0, 16);
 };
 
+const sendProxyErrorResponse = (req, res, err) => {
+  if (!res || res.headersSent || typeof res.status !== "function") return;
+
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Cloudflare-CDN-Cache-Control", "no-store");
+
+  const isHtml = (req.headers?.accept || "").includes("text/html");
+  if (isHtml) {
+    res.status(502).set("Content-Type", "text/html").send(`
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>502 - Application Unavailable</title>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+          .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 40px; max-width: 500px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+          h1 { color: #f85149; margin-top: 0; font-size: 26px; }
+          p { color: #8b949e; line-height: 1.6; margin-bottom: 24px; }
+          .badge { display: inline-block; padding: 4px 10px; background: rgba(248,81,73,0.15); color: #f85149; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 16px; }
+          .retry-btn { display: inline-block; padding: 10px 24px; background: #238636; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; cursor: pointer; border: none; }
+          .retry-btn:hover { background: #2ea043; }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <span class="badge">502 Bad Gateway</span>
+          <h1>Application Unavailable</h1>
+          <p>The container for this application is currently starting, restarting, or failed to respond. Please try again in a few moments.</p>
+          <button class="retry-btn" onclick="window.location.reload()">Reload Application</button>
+        </div>
+      </body>
+      </html>
+    `);
+  } else {
+    res.status(502).json({
+      success: false,
+      message: "Target application is currently unavailable or restarting.",
+      error: err.code || err.message,
+    });
+  }
+};
+
 // Handle proxy errors safely for both standard HTTP responses and raw TCP WebSockets
 proxy.on("error", (err, req, res) => {
   console.warn(`[Proxy Notice] Upstream request failed (${err.code || err.message}) for host: ${req?.headers?.host || "unknown"}`);
 
   // HTTP response
   if (res && typeof res.status === "function" && !res.headersSent) {
-    const isHtml = (req.headers?.accept || "").includes("text/html");
-    if (isHtml) {
-      res.status(502).set("Content-Type", "text/html").send(`
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="utf-8">
-          <title>502 - Application Unavailable</title>
-          <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-            .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 40px; max-width: 500px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
-            h1 { color: #f85149; margin-top: 0; font-size: 26px; }
-            p { color: #8b949e; line-height: 1.6; margin-bottom: 24px; }
-            .badge { display: inline-block; padding: 4px 10px; background: rgba(248,81,73,0.15); color: #f85149; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 16px; }
-            .retry-btn { display: inline-block; padding: 10px 24px; background: #238636; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; cursor: pointer; border: none; }
-            .retry-btn:hover { background: #2ea043; }
-          </style>
-        </head>
-        <body>
-          <div class="card">
-            <span class="badge">502 Bad Gateway</span>
-            <h1>Application Unavailable</h1>
-            <p>The container for this application is currently starting, restarting, or failed to respond. Please try again in a few moments.</p>
-            <button class="retry-btn" onclick="window.location.reload()">Reload Application</button>
-          </div>
-        </body>
-        </html>
-      `);
-    } else {
-      res.status(502).json({
-        success: false,
-        message: "Target application is currently unavailable or restarting.",
-        error: err.code || err.message,
-      });
-    }
+    sendProxyErrorResponse(req, res, err);
   } else if (res && typeof res.destroy === "function") {
     // Raw socket (WebSocket / HTTP Upgrade error)
     res.destroy();
@@ -230,41 +240,7 @@ const proxyRequest = (req, res, deployment, projectInfo = null) => {
           );
           tryProxy(candidates[candidateIndex]);
         } else if (res && !res.headersSent && typeof res.status === "function") {
-          const isHtml = (req.headers?.accept || "").includes("text/html");
-          if (isHtml) {
-            res.status(502).set("Content-Type", "text/html").send(`
-              <!DOCTYPE html>
-              <html lang="en">
-              <head>
-                <meta charset="utf-8">
-                <title>502 - Application Unavailable</title>
-                <style>
-                  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-                  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 40px; max-width: 500px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
-                  h1 { color: #f85149; margin-top: 0; font-size: 26px; }
-                  p { color: #8b949e; line-height: 1.6; margin-bottom: 24px; }
-                  .badge { display: inline-block; padding: 4px 10px; background: rgba(248,81,73,0.15); color: #f85149; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 16px; }
-                  .retry-btn { display: inline-block; padding: 10px 24px; background: #238636; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; cursor: pointer; border: none; }
-                  .retry-btn:hover { background: #2ea043; }
-                </style>
-              </head>
-              <body>
-                <div class="card">
-                  <span class="badge">502 Bad Gateway</span>
-                  <h1>Application Unavailable</h1>
-                  <p>The container for this application is currently starting, restarting, or failed to respond. Please try again in a few moments.</p>
-                  <button class="retry-btn" onclick="window.location.reload()">Reload Application</button>
-                </div>
-              </body>
-              </html>
-            `);
-          } else {
-            res.status(502).json({
-              success: false,
-              message: "Target application is currently unavailable or restarting.",
-              error: err.code || err.message,
-            });
-          }
+          sendProxyErrorResponse(req, res, err);
         }
       },
     );

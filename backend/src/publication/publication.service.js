@@ -188,6 +188,9 @@ const publishProject = async (projectId, ownerId, options = {}) => {
       port,
       containerName,
     });
+
+    const cloudflareService = require("../services/cloudflare.service");
+    cloudflareService.purgeHostnameCache(publication.hostname).catch(() => {});
   } catch (err) {
     console.warn(`[Publication] Routing proxy warning for ${hostname}:`, err.message);
   }
@@ -446,6 +449,11 @@ const updateSubdomain = async (projectId, ownerId, options = {}) => {
       port,
       containerName,
     });
+
+    const cloudflareService = require("../services/cloudflare.service");
+    cloudflareService
+      .purgeHostnameCache([oldHostname, targetHostname])
+      .catch(() => {});
   } catch (err) {
     console.warn(
       `[Publication] Warning creating new proxy host ${targetHostname}:`,
