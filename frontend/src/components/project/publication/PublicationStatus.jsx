@@ -310,7 +310,7 @@ export default function PublicationStatus({
           <div className="publication-title-row">
             <div>
               <h3>Publish Project</h3>
-              <p>Host this containerized service on a public domain with automatic HTTPS routing.</p>
+              <p>Expose this service on a public hostname with HTTPS routing.</p>
             </div>
             {hasSubdomainPrivilege && (
               <span className="exclusive-feature-tag" title="Custom subdomain privilege active">
@@ -452,7 +452,7 @@ export default function PublicationStatus({
             <div className="exclusive-info-callout">
               <Crown size={14} className="exclusive-callout-icon" />
               <span>
-                Want an exclusive custom subdomain like <code>app.{BASE_DOMAIN}</code>? Custom subdomains can be granted by the Super Admin in Server Settings.
+                Need a custom subdomain such as <code>app.{BASE_DOMAIN}</code>? Super Admins can grant subdomain privileges in Server Settings.
               </span>
             </div>
           </div>
@@ -487,7 +487,7 @@ export default function PublicationStatus({
         <div className="publication-title-row">
           <div>
             <h3>Public Deployment</h3>
-            <p>Your service is routed through reverse proxy and accessible worldwide.</p>
+            <p>Routed through the reverse proxy with HTTPS enabled.</p>
           </div>
         </div>
       </div>
@@ -500,12 +500,12 @@ export default function PublicationStatus({
         />
         <StatusItem
           label="Domain Type"
-          value={isCustomSubdomain ? "Custom Exclusive" : "Default Generated"}
+          value={isCustomSubdomain ? "Custom Subdomain" : "Default Hostname"}
           isRaw
         />
         <StatusItem
           label="SSL Security"
-          value={publication.ssl_status === "failed" ? "Failed" : "Active (HTTPS 🔒)"}
+          value={publication.ssl_status === "failed" ? "Failed" : "HTTPS Active"}
           isRaw
         />
       </div>

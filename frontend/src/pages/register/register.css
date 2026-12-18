@@ -6,75 +6,34 @@
     align-items: center;
     position: relative;
     overflow: auto;
-    background: radial-gradient(circle at top, var(--bg-card-hover), var(--bg-primary) 60%);
+    background: var(--bg-primary);
     padding: 24px 16px;
     box-sizing: border-box;
 }
 
 .login__background {
-
     position: absolute;
-
     inset: 0;
-
     overflow: hidden;
-
 }
 
 .login__grid {
-
     position: absolute;
-
     inset: 0;
-
     background-image:
-
-        linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
-
-        linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
-
-    background-size: 42px 42px;
-
-    opacity: .3;
-
+        linear-gradient(var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.35;
 }
 
 .login__glow {
-
-    position: absolute;
-
-    width: 500px;
-
-    height: 500px;
-
-    border-radius: 50%;
-
-    filter: blur(120px);
-
+    display: none;
 }
 
-.login__glow--1 {
-
-    background:
-
-        rgba(255, 140, 50, .18);
-
-    left: -150px;
-
-    top: -150px;
-
-}
-
+.login__glow--1,
 .login__glow--2 {
-
-    background:
-
-        rgba(255, 120, 20, .12);
-
-    right: -180px;
-
-    bottom: -180px;
-
+    display: none;
 }
 
 .login__container {
@@ -155,11 +114,10 @@
     width: 100%;
     max-width: 480px;
     background: var(--bg-card);
-    backdrop-filter: blur(16px);
-    border-radius: 22px;
+    border-radius: var(--radius-large);
     border: 1px solid var(--border);
-    padding: 42px;
-    box-shadow: var(--shadow);
+    padding: 36px;
+    box-shadow: var(--shadow-hover);
     box-sizing: border-box;
 }
 

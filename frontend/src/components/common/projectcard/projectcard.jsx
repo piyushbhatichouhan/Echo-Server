@@ -41,7 +41,6 @@ export default function ProjectCard({ project }) {
           <div className="eh-project-card-identity">
             <div className="eh-project-card-icon">
               {appIcon}
-              {isRunning && <span className="running-dot-ping" />}
             </div>
             <div className="eh-project-card-heading">
               <h3 className="eh-project-card-name" title={project.name}>
@@ -53,7 +52,7 @@ export default function ProjectCard({ project }) {
 
           <div className="eh-project-card-badges">
             {project.port && isRunning && (
-              <span className="eh-project-port-pill" title={`Listening on port ${project.port}`}>
+              <span className="eh-project-port-label" title={`Listening on port ${project.port}`}>
                 :{project.port}
               </span>
             )}
@@ -70,7 +69,7 @@ export default function ProjectCard({ project }) {
             </p>
           ) : (
             <p className="eh-project-desc" title={project.description}>
-              {project.description || "Containerized application workspace ready for deployment."}
+              {project.description || "No description provided."}
             </p>
           )}
         </div>
