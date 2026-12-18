@@ -80,7 +80,7 @@ app.use((req, res) => {
     message: "Route not found",
   });
 });
-
+console.log("helo");
 runUserDeletionJob();
 
 const deletionInterval =

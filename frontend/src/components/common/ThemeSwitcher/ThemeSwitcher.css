@@ -1,122 +1,96 @@
 /* =========================================================
-   EchoServer Theme Switcher Pill Control
+   4-UI Segmented Theme Switcher
    ========================================================= */
 
 .theme-switcher {
   display: inline-flex;
   align-items: center;
-  background: var(--bg-card);
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-input);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 3px 4px;
-  gap: 3px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  user-select: none;
-  position: relative;
-  transition: all var(--transition);
-}
-
-.theme-switcher:hover {
-  border-color: var(--border-glow);
-  box-shadow: var(--shadow), var(--glow);
+  border-radius: var(--radius);
 }
 
 .theme-switcher__btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: transparent;
+  padding: 5px 10px;
   border: 1px solid transparent;
-  color: var(--text-muted);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: all var(--transition);
-  outline: none;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+  white-space: nowrap;
 }
 
-.theme-switcher__btn:hover {
-  color: var(--text-primary);
+.theme-switcher__btn:hover:not(.active) {
   background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.theme-switcher__btn.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow);
+  font-weight: 600;
 }
 
 .theme-switcher__dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .theme-switcher__icon {
   flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
-}
-
-.theme-switcher__label {
-  white-space: nowrap;
-}
-
-/* Active State */
-.theme-switcher__btn.active {
-  background: var(--bg-primary);
-  border-color: var(--border-glow);
-  color: var(--text-primary);
-  box-shadow: 
-    0 2px 10px rgba(0, 0, 0, 0.25),
-    0 0 12px var(--border-glow);
-}
-
-.theme-switcher__btn.active .theme-switcher__dot {
-  transform: scale(1.3);
-  box-shadow: 0 0 8px var(--theme-accent);
+  opacity: 0.8;
 }
 
 .theme-switcher__btn.active .theme-switcher__icon {
-  color: var(--theme-accent);
-  transform: scale(1.08);
+  opacity: 1;
 }
 
-/* Compact mode (Dashboard header action & Sidebar) */
+.theme-switcher__label {
+  line-height: 1;
+}
+
+.theme-switcher__active-indicator {
+  display: none;
+}
+
+/* Compact Mode (Sidebar / Topbars) */
 .theme-switcher--compact {
-  padding: 2px 3px;
-  gap: 2px;
-  box-sizing: border-box;
-  max-width: 100%;
+  padding: 2px;
+  border-radius: var(--radius-small);
 }
 
 .theme-switcher--compact .theme-switcher__btn {
   padding: 4px 6px;
-  gap: 3.5px;
-  box-sizing: border-box;
+  gap: 4px;
+  border-radius: 4px;
 }
 
 .theme-switcher--compact .theme-switcher__dot {
-  width: 5.5px;
-  height: 5.5px;
+  width: 7px;
+  height: 7px;
 }
 
-.theme-switcher--compact .theme-switcher__label {
-  display: none;
-}
-
-.theme-switcher--compact .theme-switcher__btn.active .theme-switcher__dot {
-  transform: scale(1.15);
-  box-shadow: 0 0 6px var(--theme-accent);
+.theme-switcher--compact .theme-switcher__icon {
+  opacity: 0.75;
 }
 
 .theme-switcher--compact .theme-switcher__btn.active .theme-switcher__icon {
-  transform: scale(1.05);
-}
-
-/* Focus styles for keyboard accessibility */
-.theme-switcher__btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  opacity: 1;
 }

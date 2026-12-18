@@ -1,5 +1,5 @@
 /* =========================================================
-   EchoServer Project Card (Theme Adaptive)
+   EchoServer Project Card
    ========================================================= */
 
 .eh-project-link {
@@ -13,48 +13,29 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
+  gap: 14px;
+  padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-large, 18px);
-  background: var(--bg-card-gradient);
+  border-radius: var(--radius-large);
+  background: var(--bg-card);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
   height: 100%;
-  transition: all var(--transition);
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast);
   position: relative;
-  overflow: hidden;
-}
-
-.eh-project-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.eh-project-card:hover::before {
-  opacity: 1;
 }
 
 .eh-project-card:hover {
-  transform: translateY(-3px);
+  background: var(--bg-card-hover);
   border-color: var(--border-glow);
-  box-shadow: var(--shadow-hover), var(--glow);
 }
 
 .eh-project-card--running {
-  border-color: rgba(16, 185, 129, 0.25);
+  border-color: var(--border);
 }
 
 .eh-project-card--running:hover {
-  border-color: rgba(16, 185, 129, 0.5);
-  box-shadow: var(--shadow-hover), 0 0 20px rgba(16, 185, 129, 0.15);
+  border-color: var(--border-glow);
 }
 
 /* Card Header */
@@ -74,34 +55,21 @@
 }
 
 .eh-project-card-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--nav-hover-bg);
-  border: 1px solid var(--border-glow);
-  color: var(--accent);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-small);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   position: relative;
-  transition: transform 0.2s ease;
 }
 
-.eh-project-card:hover .eh-project-card-icon {
-  transform: scale(1.05);
-}
-
-.running-dot-ping {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--success, #10b981);
-  box-shadow: 0 0 8px var(--success, #10b981);
-  border: 2px solid var(--bg-card);
+.eh-project-card--running .eh-project-card-icon {
+  color: var(--accent);
 }
 
 .eh-project-card-heading {
@@ -114,21 +82,19 @@
 
 .eh-project-card-name {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  letter-spacing: -0.2px;
+  letter-spacing: -0.01em;
 }
 
 .eh-project-runtime-tag {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 500;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .eh-project-card-badges {
@@ -138,20 +104,17 @@
   flex-shrink: 0;
 }
 
-.eh-project-port-pill {
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(16, 185, 129, 0.12);
-  color: var(--success, #10b981);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+.eh-project-port-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 /* Card Body */
 .eh-project-card-body {
-  min-height: 38px;
+  min-height: 36px;
   display: flex;
   align-items: center;
 }
@@ -207,31 +170,27 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
-  border-radius: 6px;
+  font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 500;
-  background: var(--bg-input);
   color: var(--text-muted);
-  border: 1px solid var(--border);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 140px;
+  max-width: 150px;
 }
 
 .eh-git-branch-tag.connected {
-  color: var(--accent);
-  background: var(--nav-hover-bg);
-  border-color: var(--border-glow);
+  color: var(--text-secondary);
 }
 
 .eh-commit-hash-tag {
-  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
   background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
   color: var(--text-muted);
 }
 
@@ -239,7 +198,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -254,39 +214,29 @@
 }
 
 .eh-project-footer-label {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-muted);
-  transition: color var(--transition);
+  transition: color var(--transition-fast);
 }
 
 .eh-project-card:hover .eh-project-footer-label {
-  color: var(--accent);
+  color: var(--text-primary);
 }
 
 .eh-project-footer-arrow {
   color: var(--text-muted);
-  transition: all var(--transition);
+  transition: transform var(--transition-fast), color var(--transition-fast);
 }
 
 .eh-project-card:hover .eh-project-footer-arrow {
-  color: var(--accent);
-  transform: translateX(4px);
+  color: var(--text-primary);
+  transform: translateX(3px);
 }
 
 @media (max-width: 480px) {
   .eh-project-card {
-    padding: 16px 18px;
+    padding: 16px;
     gap: 12px;
-  }
-
-  .eh-project-meta-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .eh-project-card-footer {
-    padding-top: 6px;
   }
 }

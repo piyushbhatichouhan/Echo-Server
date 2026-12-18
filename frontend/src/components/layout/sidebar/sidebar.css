@@ -3,19 +3,18 @@
    ========================================================= */
 
 .eh-sidebar {
-  width: 272px;
+  width: 264px;
   height: 100vh;
   height: 100dvh;
-  background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  background: var(--bg-secondary);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 14px;
+  padding: 18px 14px;
   flex-shrink: 0;
   position: relative;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 1px 0 24px rgba(0, 0, 0, 0.25);
+  transition: width 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1);
   z-index: 50;
   box-sizing: border-box;
 }
@@ -54,25 +53,19 @@
 
 .eh-brand-emblem {
   position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--btn-primary-bg, linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%));
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-small);
+  background: var(--btn-primary-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  box-shadow: 0 4px 14px var(--border-glow);
+  color: var(--btn-primary-text);
   flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.eh-sidebar-brand:hover .eh-brand-emblem {
-  transform: scale(1.04);
 }
 
 .eh-brand-icon {
-  color: #ffffff;
+  color: var(--btn-primary-text);
 }
 
 .eh-brand-info {
@@ -142,96 +135,6 @@
   border-color: var(--border-subtle);
 }
 
-/* ---------------------------------------------------------
-   2. Live Status Chip (Expanded Only)
-   --------------------------------------------------------- */
-.eh-server-status-chip {
-  margin: 14px 0 6px 0;
-  padding: 6px 10px;
-  border-radius: var(--radius-small, 8px);
-  background: rgba(16, 185, 129, 0.07);
-  border: 1px solid rgba(16, 185, 129, 0.22);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  animation: fadeIn 0.2s ease;
-}
-
-.eh-status-pill {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.eh-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--success, #10b981);
-  box-shadow: 0 0 8px var(--success, #10b981);
-  animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes statusPulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.85);
-  }
-}
-
-.eh-status-label {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--success, #10b981);
-  letter-spacing: 0.02em;
-}
-
-.eh-status-engine {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-family: monospace;
-}
-
-.eh-status-pulse {
-  position: relative;
-  display: inline-flex;
-  width: 6px;
-  height: 6px;
-}
-
-.pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--success, #10b981);
-}
-
-.pulse-ring {
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid var(--success, #10b981);
-  animation: pulseRipple 1.8s ease-out infinite;
-  opacity: 0;
-}
-
-@keyframes pulseRipple {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
 
 /* ---------------------------------------------------------
    3. Navigation Sections
@@ -351,29 +254,27 @@
 }
 
 .eh-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-small);
+  background: var(--btn-primary-bg);
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: var(--btn-primary-text);
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .eh-avatar-status {
   position: absolute;
   bottom: -1px;
   right: -1px;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--success, #10b981);
+  background: var(--success);
   border: 2px solid var(--bg-card);
-  box-shadow: 0 0 6px var(--success, #10b981);
 }
 
 .eh-user-details {
@@ -444,10 +345,9 @@
 }
 
 .eh-logout-action-btn:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: var(--danger, #ef4444);
+  background: var(--danger-bg);
+  color: var(--danger);
   border-color: rgba(239, 68, 68, 0.3);
-  transform: translateY(-1px);
 }
 
 .eh-user-card.collapsed .eh-logout-action-btn {

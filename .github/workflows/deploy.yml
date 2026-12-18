@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - redesign1.0
 
 jobs:
   deploy:
@@ -14,7 +15,7 @@ jobs:
         run: |
           cd /srv/echo
           git fetch origin
-          git reset --hard origin/main
+          git reset --hard origin/${{ github.ref_name }}
           git clean -fd
 
       - name: Stop and remove old containers
@@ -46,6 +47,6 @@ jobs:
           docker compose \
             -f /srv/echo/docker-compose.prod.yml \
             --project-directory /srv/echo \
-            ps
+            ps 
 
           docker ps

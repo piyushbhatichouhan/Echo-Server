@@ -626,7 +626,7 @@ export default function Settings({ projectId }) {
       {/* Tab 1: Build & Deployment */}
       {activeTab === "build" && (
         <div className="eh-tab-panel">
-          {/* Zero-Config Framework Auto-Detector Card */}
+          {/* Framework Auto-Detector Card */}
           <div className="eh-card eh-autodetect-box">
             <div className="eh-autodetect-row">
               <div className="eh-autodetect-info">

@@ -1,290 +1,289 @@
 /* =========================================================
-   EchoServer Central Theme System: Design Tokens
-   Themes: Dark-grey (Default), Amber-brown, Light-white, Neon-blue
+   EchoServer Design Tokens & 4-UI Theme System
+   Themes: dark-grey (Graphite), amber-brown (Espresso),
+           light-white (Porcelain), neon-blue (Midnight)
    ========================================================= */
 
-/* =========================================================
-   1. DEFAULT THEME: DARK-GREY (Applied to :root & data-theme="dark-grey")
-   ========================================================= */
-:root,
-[data-theme="dark-grey"] {
-  /* Theme Identity */
-  --theme-id: "dark-grey";
-  --theme-name: "Dark Grey";
+:root {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 
-  /* Canvas & Layout Backgrounds */
-  --bg-primary: #0d1117;
-  --bg-secondary: #131720;
-  --bg-card: #181d27;
-  --bg-card-gradient: linear-gradient(145deg, #1c222e 0%, #141822 100%);
-  --bg-card-hover: #212836;
-  --bg-input: #10141d;
-  --bg-hover: rgba(56, 189, 248, 0.08);
-  --bg-glass: rgba(19, 23, 32, 0.9);
+  /* Shared geometry & motion */
+  --radius: 8px;
+  --radius-small: 6px;
+  --radius-large: 10px;
+  --transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --transition: 160ms cubic-bezier(0.2, 0, 0, 1);
 
-  /* Borders & Dividers */
-  --border: #283042;
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-glow: rgba(56, 189, 248, 0.25);
+  /* Semantic status palette (dark theme baseline) */
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --warning: #eab308;
+  --warning-bg: rgba(234, 179, 8, 0.12);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --stopped: #71717a;
+
+  /* Default theme tokens (Graphite / dark-grey) */
+  color-scheme: dark;
+  --bg-primary: #090b0f;
+  --bg-secondary: #0f1218;
+  --bg-card: #141820;
+  --bg-card-gradient: var(--bg-card);
+  --bg-card-hover: #191e28;
+  --bg-input: #0c0f14;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --bg-glass: rgba(15, 18, 24, 0.92);
+
+  --border: #232936;
+  --border-subtle: #1b202b;
+  --border-glow: #323c4e;
   --border-focus: #38bdf8;
 
-  /* Accent Color (Professional Sky Blue - Clean, developer-grade, zero eye strain) */
   --accent: #38bdf8;
-  --accent-hover: #7dd3fc;
+  --accent-hover: #0ea5e9;
   --accent-dark: #0284c7;
-  --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-  --accent-glow: 0 0 16px rgba(56, 189, 248, 0.3);
-  --color-primary: #38bdf8;
+  --accent-gradient: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.14);
+  --accent-subtle: rgba(56, 189, 248, 0.1);
 
-  /* Text Colors (Neutral, crisp, highly legible) */
-  --text-primary: #f0f6fc;
-  --text-secondary: #8b949e;
-  --text-muted: #6e7681;
-  --text-inverse: #ffffff;
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa4b2;
+  --text-muted: #7c8798;
+  --text-inverse: #090b0f;
 
-  /* Navigation & Chips */
-  --nav-hover-bg: rgba(56, 189, 248, 0.08);
-  --nav-active-bg: rgba(56, 189, 248, 0.16);
+  --nav-hover-bg: rgba(255, 255, 255, 0.04);
+  --nav-active-bg: rgba(56, 189, 248, 0.1);
 
-  /* Primary Button Styling */
-  --btn-primary-bg: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-  --btn-primary-text: #ffffff;
-  --btn-primary-hover: linear-gradient(135deg, #60a5fa 0%, #38bdf8 100%);
+  --btn-primary-bg: #38bdf8;
+  --btn-primary-hover: #7dd3fc;
+  --btn-primary-text: #06131f;
 
-  /* Shadows & Glows */
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);
-  --glow: 0 0 14px rgba(56, 189, 248, 0.2);
-  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --glow: none;
+  --orange-glow: none;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
 
-  /* Scrollbars */
-  --scrollbar-thumb: rgba(56, 189, 248, 0.25);
-}
-
-/* =========================================================
-   2. AMBER-BROWN (Classic EchoServer Obsidian & Flame Amber)
-   ========================================================= */
-[data-theme="amber-brown"] {
-  /* Theme Identity */
-  --theme-id: "amber-brown";
-  --theme-name: "Amber Brown";
-
-  /* Canvas & Layout Backgrounds */
-  --bg-primary: #18120d;
-  --bg-secondary: #211710;
-  --bg-card: #2a1d14;
-  --bg-card-gradient: linear-gradient(145deg, #2e2016 0%, #1c140e 100%);
-  --bg-card-hover: #35251a;
-  --bg-input: #231812;
-  --bg-hover: rgba(255, 138, 0, 0.09);
-  --bg-glass: rgba(33, 23, 16, 0.88);
-
-  /* Borders & Dividers */
-  --border: #473225;
-  --border-subtle: rgba(255, 155, 48, 0.16);
-  --border-glow: rgba(255, 138, 0, 0.35);
-  --border-focus: #ff8a00;
-
-  /* Accent Color (Flame Amber) */
-  --accent: #ff8a00;
-  --accent-hover: #ffaa33;
-  --accent-dark: #c46a00;
-  --accent-gradient: linear-gradient(135deg, #ff8a00 0%, #ea7a14 100%);
-  --accent-glow: 0 0 16px rgba(255, 138, 0, 0.35);
-  --color-primary: #ff8a00;
-
-  /* Text Colors */
-  --text-primary: #fff8f2;
-  --text-secondary: #c9b8aa;
-  --text-muted: #7e6b5c;
-  --text-inverse: #17100b;
-
-  /* Navigation & Chips */
-  --nav-hover-bg: rgba(255, 138, 0, 0.08);
-  --nav-active-bg: rgba(255, 138, 0, 0.18);
-
-  /* Primary Button Styling */
-  --btn-primary-bg: linear-gradient(135deg, #ff9b30 0%, #ea7a14 100%);
-  --btn-primary-text: #17100b;
-  --btn-primary-hover: linear-gradient(135deg, #ffaa45 0%, #f0851f 100%);
-
-  /* Shadows & Glows */
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-  --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.48);
-  --glow: 0 0 14px rgba(255, 138, 0, 0.35);
-  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-
-  /* Scrollbars */
-  --scrollbar-thumb: rgba(255, 138, 0, 0.3);
-}
-
-/* =========================================================
-   3. LIGHT-WHITE (Daylight Studio Porcelain & Sapphire)
-   ========================================================= */
-[data-theme="light-white"] {
-  /* Theme Identity */
-  --theme-id: "light-white";
-  --theme-name: "Light White";
-
-  /* Canvas & Layout Backgrounds */
-  --bg-primary: #f8fafc;
-  --bg-secondary: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-card-gradient: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
-  --bg-card-hover: #f1f5f9;
-  --bg-input: #f1f5f9;
-  --bg-hover: rgba(37, 99, 235, 0.08);
-  --bg-glass: rgba(255, 255, 255, 0.92);
-
-  /* Borders & Dividers */
-  --border: #e2e8f0;
-  --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-glow: rgba(37, 99, 235, 0.25);
-  --border-focus: #2563eb;
-
-  /* Accent Color (Cobalt / Sapphire Blue) */
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-dark: #1e40af;
-  --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  --accent-glow: 0 0 14px rgba(37, 99, 235, 0.25);
-  --color-primary: #2563eb;
-
-  /* Text Colors */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  --text-inverse: #ffffff;
-
-  /* Navigation & Chips */
-  --nav-hover-bg: rgba(37, 99, 235, 0.06);
-  --nav-active-bg: rgba(37, 99, 235, 0.12);
-
-  /* Primary Button Styling */
-  --btn-primary-bg: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  --btn-primary-text: #ffffff;
-  --btn-primary-hover: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-
-  /* Shadows & Glows */
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.1);
-  --glow: 0 0 12px rgba(37, 99, 235, 0.2);
-  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
-
-  /* Scrollbars */
-  --scrollbar-thumb: rgba(37, 99, 235, 0.25);
-}
-
-/* =========================================================
-   4. NEON-BLUE (Cyberpunk Matrix Void & Neon Cyan)
-   ========================================================= */
-[data-theme="neon-blue"] {
-  /* Theme Identity */
-  --theme-id: "neon-blue";
-  --theme-name: "Neon Blue";
-
-  /* Canvas & Layout Backgrounds */
-  --bg-primary: #080c14;
-  --bg-secondary: #0d1527;
-  --bg-card: #111c34;
-  --bg-card-gradient: linear-gradient(145deg, #13203c 0%, #0c1424 100%);
-  --bg-card-hover: #182849;
-  --bg-input: #0a1120;
-  --bg-hover: rgba(0, 240, 255, 0.09);
-  --bg-glass: rgba(13, 21, 39, 0.9);
-
-  /* Borders & Dividers */
-  --border: #1e3256;
-  --border-subtle: rgba(0, 240, 255, 0.12);
-  --border-glow: rgba(0, 240, 255, 0.4);
-  --border-focus: #00f0ff;
-
-  /* Accent Color (High-Voltage Neon Cyan) */
-  --accent: #00f0ff;
-  --accent-hover: #38bdf8;
-  --accent-dark: #0284c7;
-  --accent-gradient: linear-gradient(135deg, #00f0ff 0%, #0284c7 100%);
-  --accent-glow: 0 0 20px rgba(0, 240, 255, 0.5);
-  --color-primary: #00f0ff;
-
-  /* Text Colors */
-  --text-primary: #f0fdf4;
-  --text-secondary: #93c5fd;
-  --text-muted: #4776a3;
-  --text-inverse: #04101e;
-
-  /* Navigation & Chips */
-  --nav-hover-bg: rgba(0, 240, 255, 0.08);
-  --nav-active-bg: rgba(0, 240, 255, 0.18);
-
-  /* Primary Button Styling */
-  --btn-primary-bg: linear-gradient(135deg, #00f0ff 0%, #0099ff 100%);
-  --btn-primary-text: #04101e;
-  --btn-primary-hover: linear-gradient(135deg, #38bdf8 0%, #00f0ff 100%);
-
-  /* Shadows & Glows */
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
-  --shadow-hover: 0 14px 40px rgba(0, 0, 0, 0.6);
-  --glow: 0 0 16px rgba(0, 240, 255, 0.4);
-  --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.08);
-
-  /* Scrollbars */
-  --scrollbar-thumb: rgba(0, 240, 255, 0.35);
-}
-
-/* =========================================================
-   COMMON VARIABLES (Shared across all themes)
-   ========================================================= */
-:root {
-  /* Status Colors */
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --stopped: #64748b;
-
-  /* Border Radii */
-  --radius-small: 8px;
-  --radius: 12px;
-  --radius-large: 18px;
-  --radius-xl: 24px;
-
-  /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* Spacing */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-
-  /* Legacy & Semantic Variable Aliases */
+  /* Backward-compatible semantic aliases */
   --surface: var(--bg-card);
-  --surface-color: var(--bg-card);
-  --surface-2: var(--bg-card-hover);
+  --surface-2: var(--bg-secondary);
   --bg: var(--bg-primary);
-  --background: var(--bg-primary);
   --text: var(--text-primary);
   --muted: var(--text-muted);
   --primary: var(--accent);
   --primary-dark: var(--accent-dark);
-  --primary-color: var(--accent);
   --border-color: var(--border);
+  --card-bg: var(--bg-card);
+  --card-accent: var(--bg-card-hover);
+  --card-shadow: var(--shadow);
+  --button-bg: var(--bg-card);
+  --button-hover: var(--bg-card-hover);
 
   --eh-background: var(--bg-primary);
   --eh-surface: var(--bg-card);
-  --eh-surface-2: var(--bg-card-hover);
-  --eh-surface-3: var(--bg-secondary);
-  --eh-surface-hover: var(--bg-card-hover);
+  --eh-surface-2: var(--bg-secondary);
+  --eh-surface-3: var(--bg-input);
   --eh-border: var(--border);
-  --eh-border-subtle: var(--border-subtle);
+  --eh-accent: var(--accent);
   --eh-text: var(--text-primary);
   --eh-text-primary: var(--text-primary);
   --eh-text-secondary: var(--text-secondary);
   --eh-text-muted: var(--text-muted);
-  --eh-primary: var(--accent);
-  --eh-primary-hover: var(--accent-hover);
-  --eh-primary-gradient: var(--accent-gradient);
+}
+
+/* =========================================================
+   Theme 1: Graphite (Neutral Slate)
+   ========================================================= */
+[data-theme="dark-grey"] {
+  color-scheme: dark;
+  --bg-primary: #090b0f;
+  --bg-secondary: #0f1218;
+  --bg-card: #141820;
+  --bg-card-gradient: var(--bg-card);
+  --bg-card-hover: #191e28;
+  --bg-input: #0c0f14;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --bg-glass: rgba(15, 18, 24, 0.92);
+
+  --border: #232936;
+  --border-subtle: #1b202b;
+  --border-glow: #323c4e;
+  --border-focus: #38bdf8;
+
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-dark: #0284c7;
+  --accent-gradient: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.14);
+  --accent-subtle: rgba(56, 189, 248, 0.1);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa4b2;
+  --text-muted: #7c8798;
+  --text-inverse: #090b0f;
+
+  --nav-hover-bg: rgba(255, 255, 255, 0.04);
+  --nav-active-bg: rgba(56, 189, 248, 0.1);
+
+  --btn-primary-bg: #38bdf8;
+  --btn-primary-hover: #7dd3fc;
+  --btn-primary-text: #06131f;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --glow: none;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
+}
+
+/* =========================================================
+   Theme 2: Espresso (Warm Stone & Amber)
+   ========================================================= */
+[data-theme="amber-brown"] {
+  color-scheme: dark;
+  --bg-primary: #100e0c;
+  --bg-secondary: #171411;
+  --bg-card: #1d1915;
+  --bg-card-gradient: var(--bg-card);
+  --bg-card-hover: #241f1a;
+  --bg-input: #14110e;
+  --bg-hover: rgba(255, 248, 240, 0.045);
+  --bg-glass: rgba(23, 20, 17, 0.92);
+
+  --border: #2d2620;
+  --border-subtle: #241e19;
+  --border-glow: #42372d;
+  --border-focus: #e5953c;
+
+  --accent: #e5953c;
+  --accent-hover: #d17f26;
+  --accent-dark: #b46918;
+  --accent-gradient: #e5953c;
+  --accent-glow: rgba(229, 149, 60, 0.14);
+  --accent-subtle: rgba(229, 149, 60, 0.1);
+
+  --text-primary: #f5f0ea;
+  --text-secondary: #b5a99c;
+  --text-muted: #8f8377;
+  --text-inverse: #14100c;
+
+  --nav-hover-bg: rgba(255, 248, 240, 0.045);
+  --nav-active-bg: rgba(229, 149, 60, 0.11);
+
+  --btn-primary-bg: #e5953c;
+  --btn-primary-hover: #efa654;
+  --btn-primary-text: #161009;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --glow: none;
+  --scrollbar-thumb: rgba(181, 169, 156, 0.22);
+  --scrollbar-thumb-hover: rgba(181, 169, 156, 0.36);
+}
+
+/* =========================================================
+   Theme 3: Porcelain (Daylight Studio)
+   ========================================================= */
+[data-theme="light-white"] {
+  color-scheme: light;
+  --bg-primary: #f6f8fa;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-gradient: var(--bg-card);
+  --bg-card-hover: #f9fafb;
+  --bg-input: #f8fafc;
+  --bg-hover: rgba(15, 23, 42, 0.04);
+  --bg-glass: rgba(255, 255, 255, 0.92);
+
+  --border: #d8dee4;
+  --border-subtle: #eaeef2;
+  --border-glow: #b6c2cf;
+  --border-focus: #2563eb;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-dark: #1e40af;
+  --accent-gradient: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.12);
+  --accent-subtle: rgba(37, 99, 235, 0.08);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #5b687a;
+  --text-inverse: #ffffff;
+
+  --nav-hover-bg: rgba(15, 23, 42, 0.04);
+  --nav-active-bg: rgba(37, 99, 235, 0.08);
+
+  --btn-primary-bg: #1d4ed8;
+  --btn-primary-hover: #1e40af;
+  --btn-primary-text: #ffffff;
+
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.1);
+  --glow: none;
+  --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
+
+  --success: #16a34a;
+  --success-bg: rgba(22, 163, 74, 0.1);
+  --warning: #d97706;
+  --warning-bg: rgba(217, 119, 6, 0.1);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+  --stopped: #64748b;
+}
+
+/* =========================================================
+   Theme 4: Midnight (Cobalt Console)
+   ========================================================= */
+[data-theme="neon-blue"] {
+  color-scheme: dark;
+  --bg-primary: #070b14;
+  --bg-secondary: #0c1322;
+  --bg-card: #10192b;
+  --bg-card-gradient: var(--bg-card);
+  --bg-card-hover: #162238;
+  --bg-input: #0a101d;
+  --bg-hover: rgba(148, 163, 184, 0.07);
+  --bg-glass: rgba(12, 19, 34, 0.92);
+
+  --border: #1e2d48;
+  --border-subtle: #172338;
+  --border-glow: #2f4873;
+  --border-focus: #60a5fa;
+
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-dark: #2563eb;
+  --accent-gradient: #3b82f6;
+  --accent-glow: rgba(96, 165, 250, 0.14);
+  --accent-subtle: rgba(96, 165, 250, 0.1);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #7c8ea6;
+  --text-inverse: #070b14;
+
+  --nav-hover-bg: rgba(148, 163, 184, 0.07);
+  --nav-active-bg: rgba(96, 165, 250, 0.12);
+
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #3b82f6;
+  --btn-primary-text: #ffffff;
+
+  --shadow: 0 1px 2px rgba(2, 6, 23, 0.45);
+  --shadow-hover: 0 4px 14px rgba(2, 6, 23, 0.55);
+  --shadow-lg: 0 12px 32px rgba(2, 6, 23, 0.65);
+  --glow: none;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
 }

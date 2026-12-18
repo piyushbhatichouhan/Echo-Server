@@ -182,28 +182,10 @@ export default function Projects() {
       {/* Hero Header Banner */}
       <div className="projects-hero">
         <div className="projects-hero-content">
-          <div className="projects-badge-row">
-            <span className="platform-tag">
-              <Server size={13} />
-              <span>Container Workspaces</span>
-            </span>
-
-            <div
-              className={`system-status-indicator ${runningCount > 0 ? "status--healthy" : "status--neutral"}`}
-            >
-              <span className="status-ping-dot" />
-              <span>
-                {runningCount > 0
-                  ? `${runningCount} Active Container${runningCount > 1 ? "s" : ""}`
-                  : "No Containers Active"}
-              </span>
-            </div>
-          </div>
-
-          <h1 className="projects-title">Projects & Applications</h1>
+          <h1 className="projects-title">Projects</h1>
 
           <p className="projects-lead">
-            Deploy, manage, and monitor containerized microservices and web workloads.
+            Manage repositories, builds, and running application containers.
           </p>
         </div>
 

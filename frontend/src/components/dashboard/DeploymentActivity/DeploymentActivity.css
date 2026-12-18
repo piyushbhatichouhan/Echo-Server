@@ -1,13 +1,12 @@
 .deploy-activity-card {
-  background: var(--bg-card-gradient, var(--bg-card));
-  border: 1px solid var(--border-subtle, var(--border));
-  border-radius: var(--radius-large, 18px);
-  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
 }
 
 .deploy-activity-header {

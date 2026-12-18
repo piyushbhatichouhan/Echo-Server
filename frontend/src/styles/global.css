@@ -1,61 +1,61 @@
 @import "./variables.css";
 
-* {
-  margin: 0;
-  padding: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html,
-body,
-#root {
-  width: 100%;
+body {
   height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--bg-primary);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-x: hidden;
-  overflow-y: auto;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--accent);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+#root {
+  min-height: 100%;
+  height: 100%;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  touch-action: manipulation;
+/* Native surface fidelity */
+::selection {
+  background-color: var(--accent-glow);
+  color: var(--text-primary);
 }
 
-img,
-video,
-svg {
-  max-width: 100%;
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
-/* Prevent iOS input auto-zoom on focus by ensuring at least 16px */
-@media (max-width: 600px) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
+/* Monospace & tabular numerals for code, ports, sizes, timestamps */
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
 }
 
-/* Custom Scrollbar */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom themed scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -63,10 +63,30 @@ svg {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, rgba(120, 120, 120, 0.25));
-  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Prevent unintended iOS zoom on mobile input focus */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Global icon/text spin helper */
+.spin {
+  animation: ehGlobalSpin 0.9s linear infinite;
+}
+
+@keyframes ehGlobalSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
