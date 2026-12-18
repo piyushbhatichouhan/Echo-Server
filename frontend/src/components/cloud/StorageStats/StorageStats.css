@@ -11,8 +11,10 @@
   margin-bottom: 20px;
   box-shadow: var(--shadow);
   transition: border-color var(--transition-fast);
-}
 
+  
+}
+ 
 .eh-storage-card:hover {
   border-color: var(--border-glow);
 }
