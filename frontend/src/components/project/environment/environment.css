@@ -154,9 +154,9 @@
   align-items: center;
   gap: 16px;
   padding: 12px 18px;
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: 12px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius);
   flex-wrap: wrap;
 }
 
@@ -169,12 +169,12 @@
 }
 
 .eh-env-example-left strong {
-  color: #a5b4fc;
+  color: var(--accent);
   margin-right: 6px;
 }
 
 .eh-sparkle-icon {
-  color: #818cf8;
+  color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -183,18 +183,18 @@
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  background: #6366f1;
-  color: #ffffff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
 }
 
 .eh-env-import-example-btn:hover {
-  background: #4f46e5;
+  background: var(--btn-primary-hover);
 }
 
 /* Outbound IP Banner */
@@ -204,10 +204,10 @@
   align-items: center;
   gap: 16px;
   padding: 14px 18px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(99, 102, 241, 0.04));
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .eh-env-ip-left {
@@ -219,14 +219,14 @@
 .eh-env-ip-icon {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  border-radius: var(--radius-small);
+  background: var(--accent-subtle);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid var(--border-glow);
 }
 
 .eh-env-ip-text {
@@ -245,18 +245,18 @@
 .eh-env-ip-title strong {
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--eh-text-primary, #f8fafc);
+  color: var(--eh-text-primary, var(--text-primary));
 }
 
 .eh-env-ip-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.88rem;
   font-weight: 700;
   padding: 2px 8px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--bg-input);
+  border: 1px solid var(--border-glow);
   border-radius: 6px;
-  color: #93c5fd;
+  color: var(--accent);
   letter-spacing: 0.5px;
 }
 
@@ -267,23 +267,23 @@
   padding: 3px 10px;
   font-size: 0.78rem;
   font-weight: 600;
-  background: rgba(59, 130, 246, 0.15);
-  color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
 }
 
 .eh-env-ip-copy-btn:hover {
-  background: rgba(59, 130, 246, 0.3);
-  color: #ffffff;
+  background: var(--nav-active-bg);
+  color: var(--text-primary);
 }
 
 .eh-env-ip-desc {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--eh-text-secondary, #94a3b8);
+  color: var(--eh-text-secondary, var(--text-secondary));
   line-height: 1.4;
 }
 
@@ -292,22 +292,22 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  color: var(--eh-text-primary, #e2e8f0);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  color: var(--eh-text-primary, var(--text-primary));
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
   flex-shrink: 0;
 }
 
 .eh-env-ip-guide-btn:hover {
-  background: rgba(59, 130, 246, 0.15);
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #60a5fa;
+  background: var(--accent-subtle);
+  border-color: var(--border-glow);
+  color: var(--accent);
 }
 
 @media (max-width: 640px) {
@@ -385,9 +385,8 @@
 }
 
 .eh-db-card-btn.selected {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.5);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+  background: var(--nav-active-bg);
+  border-color: var(--accent);
 }
 
 .eh-db-card-icon {
@@ -452,18 +451,18 @@
   gap: 6px;
   padding: 5px 12px;
   border-radius: 6px;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  color: #60a5fa;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  color: var(--accent);
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .eh-db-guide-link-btn:hover {
-  background: rgba(59, 130, 246, 0.2);
-  color: #93c5fd;
+  background: var(--nav-active-bg);
+  color: var(--text-primary);
 }
 
 .eh-db-hint-box {
@@ -501,8 +500,8 @@
 .eh-db-field-key {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #a5b4fc;
-  font-family: monospace;
+  color: var(--accent);
+  font-family: var(--font-mono);
 }
 
 .eh-db-field-desc {
@@ -524,7 +523,7 @@
 }
 
 .eh-db-field-input:focus {
-  border-color: #3b82f6;
+  border-color: var(--border-focus);
 }
 
 .eh-db-actions-row {

@@ -112,7 +112,7 @@
 }
 
 .import-item-icon .file {
-  color: #60a5fa;
+  color: var(--accent);
 }
 
 .import-item-name {

@@ -32,16 +32,14 @@
 .eh-nav-item:hover {
   background: var(--nav-hover-bg);
   color: var(--text-primary);
-  transform: translateX(2px);
 }
 
 .eh-nav-item:hover .eh-nav-icon {
   color: var(--accent);
-  transform: scale(1.08);
 }
 
 .eh-nav-item.active {
-  background: linear-gradient(90deg, var(--nav-active-bg) 0%, rgba(56, 189, 248, 0.02) 100%);
+  background: var(--nav-active-bg);
   color: var(--text-primary);
   font-weight: 600;
   border: 1px solid var(--border-subtle);
@@ -53,7 +51,6 @@
 
 .eh-nav-item.active .eh-nav-icon {
   color: var(--accent);
-  filter: drop-shadow(0 0 6px var(--border-glow));
 }
 
 .eh-nav-icon-wrap {
@@ -91,7 +88,7 @@
 }
 
 .eh-nav-badge-accent {
-  background: rgba(56, 189, 248, 0.12);
+  background: var(--accent-subtle);
   color: var(--accent);
   border: 1px solid var(--border-glow);
 }

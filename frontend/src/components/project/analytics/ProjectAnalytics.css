@@ -48,9 +48,9 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: var(--accent, #38bdf8);
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  color: var(--accent);
 }
 
 .eh-analytics-title-group h2 {
@@ -100,10 +100,9 @@
 }
 
 .eh-time-btn.active {
-  background: var(--accent, #38bdf8);
-  color: #0d1117;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-weight: 600;
 }
 
 /* Buttons */
@@ -126,9 +125,9 @@
 }
 
 .eh-btn--secondary:hover:not(:disabled) {
-  border-color: var(--accent, #38bdf8);
-  background: rgba(56, 189, 248, 0.08);
-  color: var(--accent, #38bdf8);
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .eh-btn-icon {
@@ -179,9 +178,8 @@
 }
 
 .eh-stat-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.4);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-hover);
 }
 
 .eh-stat-header {
@@ -209,8 +207,8 @@
 }
 
 .icon--blue {
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .icon--purple {
@@ -469,12 +467,12 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: var(--accent, #38bdf8);
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  color: var(--accent);
   font-size: 0.78rem;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   animation: fadeIn 0.15s ease-out;
 }
 
@@ -540,14 +538,13 @@
 
 .eh-bar-fill {
   width: 100%;
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-  border-radius: 6px 6px 2px 2px;
-  transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
+  background: var(--accent);
+  border-radius: 4px 4px 2px 2px;
+  transition: height 0.3s ease, background-color 0.15s ease;
 }
 
 .eh-chart-column:hover .eh-bar-fill {
-  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  background: var(--accent-hover);
 }
 
 .eh-bar-fill.bar--with-error {
@@ -594,12 +591,12 @@
 }
 
 .eh-path-cell code {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-input);
   padding: 3px 8px;
-  border-radius: 6px;
-  font-family: monospace;
+  border-radius: 4px;
+  font-family: var(--font-mono);
   font-size: 0.84rem;
-  color: #38bdf8;
+  color: var(--accent);
 }
 
 .eh-method-badge {

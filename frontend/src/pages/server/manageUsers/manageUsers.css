@@ -772,7 +772,7 @@
   border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
-  background: rgba(56, 189, 248, 0.12);
+  background: var(--accent-subtle);
   color: var(--accent);
   border: 1px solid var(--border-glow);
   letter-spacing: 0.02em;
@@ -792,7 +792,7 @@
 }
 
 .btn--subdomain-revoke {
-  background: rgba(56, 189, 248, 0.14);
+  background: var(--accent-subtle);
   color: var(--accent);
   border: 1px solid var(--border-glow);
 }

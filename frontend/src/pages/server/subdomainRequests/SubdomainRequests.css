@@ -461,21 +461,20 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 6px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  color: var(--accent);
   font-size: 0.75rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 }
 
 .req-visit-link:hover {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: #38bdf8;
-  color: #ffffff;
-  transform: translateY(-1px);
+  background: var(--nav-active-bg);
+  border-color: var(--accent);
+  color: var(--text-primary);
 }
 
 .meta-privilege-tag {
@@ -811,7 +810,7 @@
 .info-revert-notice {
   margin-top: 6px;
   font-size: 0.82rem;
-  color: #38bdf8;
+  color: var(--accent);
   font-weight: 500;
   display: flex;
   align-items: center;

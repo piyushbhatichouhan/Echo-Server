@@ -403,15 +403,15 @@
 }
 
 .icon--disk {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
 }
 
 .icon--docker {
-  background: rgba(14, 165, 233, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(14, 165, 233, 0.3);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
 }
 
 .gauge-title-box {
@@ -593,7 +593,7 @@
 }
 
 .tile--images .mini-tile-val {
-  color: #38bdf8;
+  color: var(--accent);
 }
 
 /* ==========================================================================
@@ -1110,8 +1110,7 @@
 
 .user-search-input:focus {
   outline: none;
-  border-color: var(--accent, #38bdf8);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  border-color: var(--border-focus);
 }
 
 .user-search-clear {
@@ -1140,9 +1139,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  background: rgba(56, 189, 248, 0.05);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 10px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius);
   padding: 12px 18px;
   margin-bottom: 4px;
 }
@@ -1223,15 +1222,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.95rem;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-small);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-weight: 700;
+  font-size: 0.9rem;
   flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
 }
 
 .user-info-text {
@@ -1266,9 +1264,9 @@
 .user-badge-subdomain {
   display: inline-block;
   padding: 1px 7px;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  color: var(--accent);
   font-size: 0.68rem;
   font-weight: 600;
   border-radius: 5px;

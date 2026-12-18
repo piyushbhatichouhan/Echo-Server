@@ -196,12 +196,12 @@
 
 /* Git Integration Guide Card */
 .eh-git-guide-card {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(99, 102, 241, 0.03));
-  border-color: rgba(59, 130, 246, 0.2);
+  background: var(--bg-card);
+  border-color: var(--border);
 }
 
 .eh-sparkle-icon {
-  color: #60a5fa !important;
+  color: var(--accent) !important;
 }
 
 .eh-git-steps-list {
@@ -220,9 +220,9 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  color: #93c5fd;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -246,10 +246,10 @@
 }
 
 .eh-git-step-item code {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--bg-input);
   padding: 1px 5px;
   border-radius: 4px;
-  font-family: monospace;
-  color: #93c5fd;
+  font-family: var(--font-mono);
+  color: var(--accent);
 }
 

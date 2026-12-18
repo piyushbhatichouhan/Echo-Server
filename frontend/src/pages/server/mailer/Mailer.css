@@ -301,9 +301,9 @@
 .audience-icon-badge {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
+  border-radius: var(--radius-small);
+  background: var(--accent-subtle);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -315,8 +315,8 @@
 }
 
 .audience-icon-badge--cyan {
-  background: rgba(14, 165, 233, 0.12);
-  color: #0284c7;
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .audience-meta {
@@ -344,7 +344,7 @@
   border: 1px solid var(--border);
   font-size: 0.78rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: var(--accent);
 }
 
 .audience-count-pill--gold {
@@ -352,7 +352,7 @@
 }
 
 .audience-count-pill--cyan {
-  color: #0284c7;
+  color: var(--accent);
 }
 
 /* Individual Picker */
@@ -541,8 +541,8 @@
   font-size: 0.72rem;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -634,8 +634,8 @@
 }
 
 .tpl-badge--info {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .template-name {
@@ -757,9 +757,9 @@
 }
 
 .color-pill.pill--info.active {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .textarea-label-row {
@@ -939,22 +939,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 22px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #ffffff;
-  font-size: 0.92rem;
-  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: var(--radius-small);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
-  border: none;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
-  transition: all var(--transition);
+  border: 1px solid var(--btn-primary-bg);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .dispatch-broadcast-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .dispatch-broadcast-btn:disabled {
@@ -1038,12 +1036,14 @@
 }
 
 .preview-btn--send {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #ffffff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--btn-primary-bg);
 }
 
 .preview-btn--send:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .preview-stage-container {
@@ -1205,9 +1205,9 @@
   text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
 }
 
 .history-audience-tag {
@@ -1479,13 +1479,14 @@
 }
 
 .modal-btn--send {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--btn-primary-bg);
 }
 
 .modal-btn--send:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .btn-spinner-wrap {

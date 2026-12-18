@@ -161,7 +161,7 @@
 }
 
 .eh-terminal-row.system .eh-terminal-text {
-  color: #60a5fa;
+  color: var(--accent);
   font-style: italic;
 }
 

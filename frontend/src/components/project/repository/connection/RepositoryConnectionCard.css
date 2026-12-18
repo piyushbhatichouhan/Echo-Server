@@ -144,8 +144,8 @@
 }
 
 .eh-branch-active-indicator strong {
-  color: #60a5fa;
-  font-family: monospace;
+  color: var(--accent);
+  font-family: var(--font-mono);
 }
 
 .eh-branch-control-row {
@@ -377,9 +377,9 @@
 }
 
 .eh-val-visibility-tag.public {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
 }
 
 .eh-val-visibility-tag.private {
@@ -400,13 +400,13 @@
   align-items: center;
   gap: 6px;
   font-size: 0.82rem;
-  border-color: rgba(59, 130, 246, 0.3);
-  color: #60a5fa;
+  border-color: var(--border-glow);
+  color: var(--accent);
 }
 
 .eh-repo-change-btn:hover {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: #60a5fa;
+  background: var(--accent-subtle);
+  border-color: var(--accent);
 }
 
 .eh-repo-cancel-change-btn {

@@ -92,7 +92,7 @@
 }
 
 .trash-row-icon .file-icon {
-  color: #60a5fa;
+  color: var(--accent);
 }
 
 .trash-row-details {

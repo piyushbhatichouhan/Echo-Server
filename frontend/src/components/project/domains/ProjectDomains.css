@@ -216,9 +216,9 @@
 }
 
 .dns-verified {
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
 }
 
 /* Actions */
@@ -405,11 +405,11 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
   font-weight: 700;
   font-size: 0.78rem;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 
 .eh-dns-type-tag.type-a {

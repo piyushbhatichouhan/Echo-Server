@@ -825,7 +825,7 @@ export default function Health() {
             <div className="health-card detail-card">
               <div className="section-card-header">
                 <div className="section-card-title-group">
-                  <ShieldCheck size={18} className="section-icon" style={{ color: "#38bdf8" }} />
+                  <ShieldCheck size={18} className="section-icon" style={{ color: "var(--accent)" }} />
                   <div>
                     <h3>Workload Protection</h3>
                     <span className="card-sub">Memory Limits • Build Concurrency</span>
@@ -885,7 +885,7 @@ export default function Health() {
           <div className="health-card user-analytics-card">
             <div className="section-card-header">
               <div className="section-card-title-group">
-                <Users size={18} className="section-icon" style={{ color: "#38bdf8" }} />
+                <Users size={18} className="section-icon" style={{ color: "var(--accent)" }} />
                 <div>
                   <h3>Per-User Traffic &amp; Analytics</h3>
                   <span className="card-sub">

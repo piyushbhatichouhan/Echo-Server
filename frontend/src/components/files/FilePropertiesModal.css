@@ -26,14 +26,12 @@
   background: var(--nav-hover-bg);
   color: var(--accent);
   border: 1px solid var(--border-glow);
-  box-shadow: 0 0 16px var(--nav-hover-bg);
 }
 
 .file-props-avatar.file {
-  background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.28);
-  box-shadow: 0 0 16px rgba(59, 130, 246, 0.12);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-glow);
 }
 
 .file-props-title h3 {

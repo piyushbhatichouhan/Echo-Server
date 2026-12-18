@@ -541,14 +541,14 @@
   align-items: flex-start;
   gap: 14px;
   padding: 14px 18px;
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  border-radius: 12px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius);
   margin-bottom: 20px;
 }
 
 .eh-fullstack-tip-icon {
-  color: #60a5fa;
+  color: var(--accent);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -561,7 +561,7 @@
 
 .eh-fullstack-tip-content strong {
   font-size: 0.9rem;
-  color: #93c5fd;
+  color: var(--accent);
 }
 
 .eh-fullstack-tip-content p {

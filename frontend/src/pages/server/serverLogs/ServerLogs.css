@@ -389,9 +389,9 @@
 }
 
 .logs-level-pill.pill--info.active {
-  background: rgba(56, 189, 248, 0.2);
-  color: #38bdf8;
-  border-color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .logs-level-pill.pill--success.active {
@@ -710,8 +710,8 @@
 }
 
 .source--docker {
-  background: rgba(56, 189, 248, 0.18);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .source--audit {
@@ -730,8 +730,8 @@
 }
 
 .level--info {
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .level--success {
