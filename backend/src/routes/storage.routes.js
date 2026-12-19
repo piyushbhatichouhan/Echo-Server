@@ -29,5 +29,6 @@ router.get("/overview", storageController.getOverview);
 router.get("/users", storageController.getUsersStorage);
 router.get("/projects", storageController.getProjectsStorage);
 router.patch("/users/:id/quota", storageController.updateUserQuota);
+router.delete("/docker/images/:imageId", storageController.removeDockerImage);
 
 module.exports = router;

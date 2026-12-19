@@ -11,7 +11,15 @@ const docker = require("../docker/docker.client");
 
 const getDockerDiskUsage = async () => {
   try {
-    const df = await docker.df();
+    const { getProtectedImageSets } = require("../jobs/dockerPrune.job");
+    const [df, protectedSets] = await Promise.all([
+      docker.df(),
+      getProtectedImageSets(1).catch(() => ({
+        protectedIds: new Set(),
+        protectedTags: new Set(),
+      })),
+    ]);
+
     const images = Array.isArray(df?.Images) ? df.Images : [];
     const containers = Array.isArray(df?.Containers) ? df.Containers : [];
     const volumes = Array.isArray(df?.Volumes) ? df.Volumes : [];
@@ -45,6 +53,36 @@ const getDockerDiskUsage = async () => {
 
     const total = imagesBytes + containersBytes + volumesBytes + buildCacheBytes;
 
+    const imagesList = images
+      .map((img) => {
+        const rawTags = Array.isArray(img.RepoTags)
+          ? img.RepoTags.filter((t) => t && t !== "<none>:<none>")
+          : [];
+        const attached = Number(img.Containers || 0) > 0;
+        const idProtected = protectedSets.protectedIds.has(img.Id);
+        const tagProtected = rawTags.some((t) => protectedSets.protectedTags.has(t));
+        const isProtected = attached || idProtected || tagProtected;
+        const size = Math.max(0, Number(img.Size || 0));
+        const sharedSize = Math.max(0, Number(img.SharedSize || 0));
+        return {
+          id: String(img.Id || "").replace(/^sha256:/, "").slice(0, 12),
+          fullId: img.Id,
+          tags: rawTags.length > 0 ? rawTags : ["<untagged>"],
+          size,
+          sharedSize,
+          uniqueSize: Math.max(0, size - sharedSize),
+          containers: Number(img.Containers || 0),
+          created: Number(img.Created || 0),
+          protected: isProtected,
+          statusLabel: attached || idProtected
+            ? "In Use"
+            : tagProtected
+              ? "Latest Project Image"
+              : "Unused",
+        };
+      })
+      .sort((a, b) => b.size - a.size);
+
     return {
       available: true,
       total,
@@ -56,6 +94,7 @@ const getDockerDiskUsage = async () => {
       volumesCount: volumes.length,
       buildCache: buildCacheBytes,
       reclaimableBuildCache: reclaimableBuildCacheBytes,
+      imagesList,
     };
   } catch {
     return {
@@ -69,8 +108,48 @@ const getDockerDiskUsage = async () => {
       volumesCount: 0,
       buildCache: 0,
       reclaimableBuildCache: 0,
+      imagesList: [],
     };
   }
+};
+
+const removeDockerImage = async (imageId) => {
+  if (!imageId) {
+    const err = new Error("Image ID is required");
+    err.status = 400;
+    throw err;
+  }
+
+  const images = await docker.listImages({ all: false });
+  const target = (images || []).find(
+    (img) =>
+      img.Id === imageId ||
+      String(img.Id || "").replace(/^sha256:/, "").startsWith(String(imageId)),
+  );
+
+  if (!target) {
+    const err = new Error("Docker image not found");
+    err.status = 404;
+    throw err;
+  }
+
+  const tags = Array.isArray(target.RepoTags)
+    ? target.RepoTags.filter((t) => t && t !== "<none>:<none>")
+    : [];
+
+  for (const tag of tags) {
+    await docker.getImage(tag).remove({ force: false }).catch((err) => {
+      if (err?.statusCode === 409) throw err;
+    });
+  }
+
+  await docker.getImage(target.Id).remove({ force: false }).catch((err) => {
+    if (err?.statusCode !== 404) throw err;
+  });
+
+  await docker.pruneImages({ filters: { dangling: { true: true } } }).catch(() => {});
+
+  return { removed: true, id: target.Id };
 };
 
 const getOverview = async () => {
@@ -280,4 +359,5 @@ module.exports = {
   getProjectsStorage,
   updateUserQuota,
   getUserStorageStats,
+  removeDockerImage,
 };

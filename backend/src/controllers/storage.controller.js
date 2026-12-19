@@ -51,9 +51,23 @@ const updateUserQuota = async (req, res) => {
   });
 };
 
+const removeDockerImage = async (req, res, next) => {
+  try {
+    const result = await storageService.removeDockerImage(req.params.imageId);
+    res.json({
+      success: true,
+      message: "Docker image removed.",
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getOverview,
   getUsersStorage,
   getProjectsStorage,
   updateUserQuota,
+  removeDockerImage,
 };

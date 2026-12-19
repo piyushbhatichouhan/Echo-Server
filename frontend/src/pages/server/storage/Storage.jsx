@@ -14,6 +14,7 @@ import { useStorage } from "../../../hooks/useStorage";
 import useAuth from "../../../hooks/useAuth";
 import { useToast } from "../../../context/ToastContext";
 import { pruneDocker } from "../../../services/server.api";
+import { removeDockerImage } from "../../../services/storage.api";
 import "./Storage.css";
 
 export default function Storage() {
@@ -23,6 +24,7 @@ export default function Storage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isPruning, setIsPruning] = useState(false);
+  const [deletingImageId, setDeletingImageId] = useState(null);
 
   const {
     overview,
@@ -62,13 +64,26 @@ export default function Storage() {
   const handlePruneDocker = async () => {
     try {
       setIsPruning(true);
-      const res = await pruneDocker();
+      const res = await pruneDocker({ aggressive: true });
       toast?.success("Cleanup Completed", res?.message || "Unused Docker images and cache reclaimed.");
       await refresh();
     } catch (err) {
       toast?.error("Cleanup Failed", err?.response?.data?.message || err.message || "Failed to prune Docker.");
     } finally {
       setIsPruning(false);
+    }
+  };
+
+  const handleRemoveImage = async (imageId) => {
+    try {
+      setDeletingImageId(imageId);
+      await removeDockerImage(imageId);
+      toast?.success("Image Removed", `Removed unused image ${imageId}.`);
+      await refresh();
+    } catch (err) {
+      toast?.error("Remove Failed", err?.response?.data?.message || err.message || "Image is still referenced by a container.");
+    } finally {
+      setDeletingImageId(null);
     }
   };
 
@@ -146,7 +161,12 @@ export default function Storage() {
       {/* Main Tab Content */}
       <div className="storage-content-area">
         {activeTab === "overview" && (
-          <Overview overview={overview} loading={loading} />
+          <Overview
+            overview={overview}
+            loading={loading}
+            onRemoveImage={handleRemoveImage}
+            deletingImageId={deletingImageId}
+          />
         )}
         {activeTab === "users" && (
           <Users

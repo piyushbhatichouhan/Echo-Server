@@ -20,8 +20,8 @@ export const cleanupPorts = async () => {
   return response.data;
 };
 
-export const pruneDocker = async () => {
-  const response = await api.post("/server/prune-docker");
+export const pruneDocker = async (options = {}) => {
+  const response = await api.post("/server/prune-docker", options);
   return response.data;
 };
 

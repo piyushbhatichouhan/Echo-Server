@@ -24,3 +24,8 @@ export const getMyStorageStats = async () => {
   const res = await api.get("/storage/my-stats");
   return res.data.data;
 };
+
+export const removeDockerImage = async (imageId) => {
+  const res = await api.delete(`/storage/docker/images/${encodeURIComponent(imageId)}`);
+  return res.data;
+};

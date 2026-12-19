@@ -60,7 +60,8 @@ const { runDockerPruneJob } = require("../jobs/dockerPrune.job");
 
 const pruneDocker = async (req, res, next) => {
   try {
-    const result = await runDockerPruneJob();
+    const aggressive = Boolean(req.body?.aggressive);
+    const result = await runDockerPruneJob({ aggressive });
     res.json(result);
   } catch (err) {
     next(err);

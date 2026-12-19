@@ -38,9 +38,10 @@ jobs:
             --project-directory /srv/echo \
             up -d --build --force-recreate --remove-orphans
 
-      - name: Remove dangling images
+      - name: Remove unused images and build cache
         run: |
-          docker image prune -f
+          docker image prune -af --filter "until=24h" || true
+          docker builder prune -af --filter "until=24h" || true
 
       - name: Verify deployment
         run: |

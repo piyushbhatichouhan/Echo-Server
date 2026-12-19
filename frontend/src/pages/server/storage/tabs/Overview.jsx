@@ -9,6 +9,7 @@ import {
   Server,
   PieChart,
   Layers,
+  Trash2,
 } from "lucide-react";
 import "./Overview.css";
 
@@ -24,7 +25,12 @@ function formatBytes(bytes = 0) {
   return `${value.toFixed(value >= 10 ? 1 : 2)} ${units[unit]}`;
 }
 
-export default function Overview({ overview, loading }) {
+export default function Overview({
+  overview,
+  loading,
+  onRemoveImage,
+  deletingImageId,
+}) {
   if (loading || !overview) {
     return (
       <div className="overview-skeleton-container">
@@ -51,6 +57,8 @@ export default function Overview({ overview, loading }) {
   const internalBytes = overview.internal || 0;
   const dockerInfo = overview.docker || {};
   const dockerBytes = dockerInfo.total || 0;
+  const imagesList = Array.isArray(dockerInfo.imagesList) ? dockerInfo.imagesList : [];
+  const unusedCount = imagesList.filter((img) => !img.protected).length;
 
   const trackedTotal =
     projectsBytes + gitBytes + cloudBytes + backupsBytes + internalBytes + dockerBytes;
@@ -293,6 +301,87 @@ export default function Overview({ overview, loading }) {
           })}
         </div>
       </section>
+
+      {/* Docker Images Inspector */}
+      {dockerInfo.available && (
+        <section className="storage-distribution-card">
+          <div className="docker-images-header">
+            <div className="section-title-row">
+              <Box size={17} className="section-title-icon" />
+              <h3>
+                Docker Images ({imagesList.length} images • {formatBytes(dockerInfo.images)} layers total)
+              </h3>
+            </div>
+            <span className="docker-images-meta tabular-nums">
+              {unusedCount > 0 ? `${unusedCount} unused image(s)` : "All images attached or latest"}
+            </span>
+          </div>
+
+          {imagesList.length === 0 ? (
+            <p className="cat-desc">No Docker images found on host.</p>
+          ) : (
+            <div className="docker-images-table-wrap">
+              <table className="docker-images-table">
+                <thead>
+                  <tr>
+                    <th>Image Tag</th>
+                    <th>ID</th>
+                    <th>Image Size</th>
+                    <th>Status</th>
+                    <th className="col-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {imagesList.map((img) => {
+                    const isDeleting = deletingImageId === img.fullId;
+                    const canDelete = img.containers === 0;
+                    return (
+                      <tr key={img.fullId || img.id}>
+                        <td className="img-tags-cell">
+                          <code>{img.tags.join(", ")}</code>
+                        </td>
+                        <td className="tabular-nums">
+                          <code>{img.id}</code>
+                        </td>
+                        <td className="tabular-nums">{formatBytes(img.size)}</td>
+                        <td>
+                          <span
+                            className={`img-status-tag ${
+                              img.statusLabel === "In Use"
+                                ? "status-used"
+                                : img.statusLabel === "Latest Project Image"
+                                  ? "status-latest"
+                                  : "status-unused"
+                            }`}
+                          >
+                            {img.statusLabel}
+                          </span>
+                        </td>
+                        <td className="col-right">
+                          <button
+                            type="button"
+                            className="img-delete-btn"
+                            disabled={!canDelete || isDeleting}
+                            onClick={() => onRemoveImage?.(img.fullId)}
+                            title={
+                              canDelete
+                                ? "Remove this Docker image"
+                                : "Cannot remove image while a container uses it"
+                            }
+                          >
+                            <Trash2 size={13} />
+                            <span>{isDeleting ? "Removing..." : "Remove"}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
