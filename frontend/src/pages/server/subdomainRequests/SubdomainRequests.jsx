@@ -513,7 +513,7 @@ export default function SubdomainRequests() {
                       title="Revoke this custom subdomain and revert project to standard domain"
                     >
                       <XCircle size={14} />
-                      <span>Revoke Custom Domain</span>
+                      <span>Revoke Custom Subdomain</span>
                     </button>
                   )}
 
