@@ -29,6 +29,15 @@ const notConnectedError = () => {
   return err;
 };
 
+function buildWebhookUrl(projectId) {
+  const baseUrl =
+    process.env.API_URL ||
+    process.env.API_BASE_URL ||
+    process.env.APP_URL ||
+    "http://localhost:3000";
+  return `${baseUrl.replace(/\/+$/, "")}/api/webhooks/github/${projectId}`;
+}
+
 const invalidUrlError = () => {
   const err = new Error("Invalid GitHub repository URL");
   err.status = 400;
@@ -83,8 +92,7 @@ const verifyProjectOwnership = (projectId, ownerId) =>
     repo.auto_deploy = true;
   }
 
-  const baseUrl = process.env.APP_URL || process.env.API_BASE_URL || "http://localhost:3000";
-  repo.webhook_url = `${baseUrl.replace(/\/+$/, "")}/api/webhooks/github/${projectId}`;
+  repo.webhook_url = buildWebhookUrl(projectId);
 
   return repo;
 };
@@ -861,8 +869,7 @@ const regenerateWebhookSecret = async (projectId, ownerId) => {
     throw notConnectedError();
   }
 
-  const baseUrl = process.env.APP_URL || process.env.API_BASE_URL || "http://localhost:3000";
-  const webhookUrl = `${baseUrl.replace(/\/+$/, "")}/api/webhooks/github/${projectId}`;
+  const webhookUrl = buildWebhookUrl(projectId);
 
   return {
     ...result.rows[0],
