@@ -298,6 +298,13 @@ const createContainer = async (
       OomScoreAdj: 500,
       PidsLimit: 256, // Prevent fork bomb DoS from exhausting host kernel process table
       SecurityOpt: ["no-new-privileges:true"], // Block privilege escalation inside container
+      LogConfig: {
+        Type: "json-file",
+        Config: {
+          "max-size": "10m",
+          "max-file": "3",
+        },
+      },
     },
 
     NetworkingConfig: process.env.DOCKER_NETWORK

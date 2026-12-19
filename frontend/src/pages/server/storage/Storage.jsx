@@ -2,23 +2,27 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
-  ShieldCheck,
   ShieldAlert,
   HardDrive,
   Users as UsersIcon,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import Overview from "./tabs/Overview";
 import Users from "./tabs/Users";
 import { useStorage } from "../../../hooks/useStorage";
 import useAuth from "../../../hooks/useAuth";
+import { useToast } from "../../../context/ToastContext";
+import { pruneDocker } from "../../../services/server.api";
 import "./Storage.css";
 
 export default function Storage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isPruning, setIsPruning] = useState(false);
 
   const {
     overview,
@@ -55,6 +59,19 @@ export default function Storage() {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
+  const handlePruneDocker = async () => {
+    try {
+      setIsPruning(true);
+      const res = await pruneDocker();
+      toast?.success("Cleanup Completed", res?.message || "Unused Docker images and cache reclaimed.");
+      await refresh();
+    } catch (err) {
+      toast?.error("Cleanup Failed", err?.response?.data?.message || err.message || "Failed to prune Docker.");
+    } finally {
+      setIsPruning(false);
+    }
+  };
+
   return (
     <div className="server-storage-page">
       {/* Header Banner */}
@@ -74,7 +91,7 @@ export default function Storage() {
               <h1 className="storage-title">Storage & Quota Allocation</h1>
             </div>
             <p className="storage-subtitle">
-              Monitor host filesystem capacity, workspace storage distribution, and manage user disk quotas.
+              Monitor host disk usage across Docker, workspaces, system files, and user quotas.
             </p>
           </div>
         </div>
@@ -83,9 +100,20 @@ export default function Storage() {
         <div className="storage-header-actions">
           <button
             type="button"
+            className="storage-btn storage-btn--secondary"
+            onClick={handlePruneDocker}
+            disabled={isPruning || isRefreshing}
+            title="Prune old unused project images, dangling layers, build cache, and stale temp files"
+          >
+            <Trash2 size={15} />
+            <span>{isPruning ? "Reclaiming..." : "Prune Docker & Temp"}</span>
+          </button>
+
+          <button
+            type="button"
             className={`storage-btn storage-btn--secondary ${isRefreshing ? "refreshing" : ""}`}
             onClick={handleManualRefresh}
-            disabled={isRefreshing}
+            disabled={isRefreshing || isPruning}
             title="Refresh storage metrics"
           >
             <RefreshCw size={15} />

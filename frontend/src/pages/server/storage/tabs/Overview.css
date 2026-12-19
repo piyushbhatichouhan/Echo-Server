@@ -156,12 +156,29 @@
   letter-spacing: 0.4px;
 }
 
+.health-status-badge.is-warning {
+  color: var(--warning);
+}
+
+.health-status-badge.is-warning .health-dot {
+  background: var(--warning);
+  box-shadow: none;
+}
+
+.health-status-badge.is-danger {
+  color: var(--danger);
+}
+
+.health-status-badge.is-danger .health-dot {
+  background: var(--danger);
+  box-shadow: none;
+}
+
 .health-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--success, #10b981);
-  box-shadow: 0 0 6px var(--success, #10b981);
 }
 
 .health-percentage-val {
@@ -214,18 +231,17 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 22px;
-  background: var(--bg-card-gradient);
+  padding: 20px;
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-large);
   box-shadow: var(--shadow);
-  transition: all var(--transition);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .category-metric-card:hover {
   border-color: var(--border-glow);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover), var(--glow);
+  background: var(--bg-card-hover);
 }
 
 .cat-card-top {
@@ -317,7 +333,7 @@
 
 .distribution-row {
   display: grid;
-  grid-template-columns: 200px 1fr 140px;
+  grid-template-columns: 210px 1fr 155px;
   align-items: center;
   gap: 16px;
   padding: 8px 12px;

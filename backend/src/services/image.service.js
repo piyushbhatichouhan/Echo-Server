@@ -1,3 +1,4 @@
+const fs = require("fs/promises");
 const tar = require("tar-fs");
 const docker = require("../docker/docker.client");
 const workspace = require("./workspace.service");
@@ -30,74 +31,79 @@ const buildImage = async (projectId, settings, log, version = null) => {
 
   await log(`Building Docker container: ${imageName}`);
 
-  const stream = await docker.buildImage(tarStream, {
-    t: imageName,
-  });
+  try {
+    const stream = await docker.buildImage(tarStream, {
+      t: imageName,
+    });
 
-  const BUILD_TIMEOUT_MS =
-    Number(process.env.DOCKER_BUILD_TIMEOUT_MS) || 10 * 60 * 1000;
+    const BUILD_TIMEOUT_MS =
+      Number(process.env.DOCKER_BUILD_TIMEOUT_MS) || 10 * 60 * 1000;
 
-  await new Promise((resolve, reject) => {
-    let finished = false;
-    const timer = setTimeout(() => {
-      if (finished) return;
-      finished = true;
-      try {
-        if (typeof stream.destroy === "function") stream.destroy();
-      } catch {}
-      const timeoutErr = new Error(
-        `Docker build timed out after ${Math.round(BUILD_TIMEOUT_MS / 1000)} seconds`,
-      );
-      timeoutErr.status = 408;
-      timeoutErr.isUserError = true;
-      timeoutErr.isBuildError = true;
-      reject(timeoutErr);
-    }, BUILD_TIMEOUT_MS);
-
-    docker.modem.followProgress(
-      stream,
-
-      (err, output) => {
+    await new Promise((resolve, reject) => {
+      let finished = false;
+      const timer = setTimeout(() => {
         if (finished) return;
         finished = true;
-        clearTimeout(timer);
+        try {
+          if (typeof stream.destroy === "function") stream.destroy();
+        } catch {}
+        const timeoutErr = new Error(
+          `Docker build timed out after ${Math.round(BUILD_TIMEOUT_MS / 1000)} seconds`,
+        );
+        timeoutErr.status = 408;
+        timeoutErr.isUserError = true;
+        timeoutErr.isBuildError = true;
+        reject(timeoutErr);
+      }, BUILD_TIMEOUT_MS);
 
-        if (err) {
-          err.status = err.status || 400;
-          err.isUserError = true;
-          err.isBuildError = true;
-          return reject(err);
-        }
+      docker.modem.followProgress(
+        stream,
 
-        const buildError = output.find((event) => event.error);
+        (err, output) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
 
-        if (buildError) {
-          const bErr = new Error(buildError.error);
-          bErr.status = 400;
-          bErr.isUserError = true;
-          bErr.isBuildError = true;
-          return reject(bErr);
-        }
-
-        resolve(output);
-      },
-
-      async (event) => {
-        if (finished) return;
-
-        if (log && event.stream) {
-          const trimmed = event.stream.trim();
-          if (trimmed) {
-            await log(trimmed);
+          if (err) {
+            err.status = err.status || 400;
+            err.isUserError = true;
+            err.isBuildError = true;
+            return reject(err);
           }
-        }
 
-        if (log && event.error) {
-          await log(`ERROR: ${event.error}`);
-        }
-      },
-    );
-  });
+          const buildError = output.find((event) => event.error);
+
+          if (buildError) {
+            const bErr = new Error(buildError.error);
+            bErr.status = 400;
+            bErr.isUserError = true;
+            bErr.isBuildError = true;
+            return reject(bErr);
+          }
+
+          resolve(output);
+        },
+
+        async (event) => {
+          if (finished) return;
+
+          if (log && event.stream) {
+            const trimmed = event.stream.trim();
+            if (trimmed) {
+              await log(trimmed);
+            }
+          }
+
+          if (log && event.error) {
+            await log(`ERROR: ${event.error}`);
+          }
+        },
+      );
+    });
+  } finally {
+    // Remove staged build copy immediately so duplicate source trees don't accumulate on disk
+    await fs.rm(buildPath, { recursive: true, force: true }).catch(() => {});
+  }
 
   console.log("Returning image:", imageName);
   await log("Returning image:", imageName);

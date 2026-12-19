@@ -7,22 +7,97 @@ const os = require("os");
 const userRepository = require("../repositories/user.repository");
 const diskService = require("./disk.service");
 const { pool } = require("../config/database");
+const docker = require("../docker/docker.client");
+
+const getDockerDiskUsage = async () => {
+  try {
+    const df = await docker.df();
+    const images = Array.isArray(df?.Images) ? df.Images : [];
+    const containers = Array.isArray(df?.Containers) ? df.Containers : [];
+    const volumes = Array.isArray(df?.Volumes) ? df.Volumes : [];
+    const buildCache = Array.isArray(df?.BuildCache) ? df.BuildCache : [];
+
+    // Docker /system/df returns LayersSize (deduplicated across shared base layers);
+    // fall back to summing unique image sizes if LayersSize is absent.
+    const imagesBytes =
+      typeof df?.LayersSize === "number" && df.LayersSize >= 0
+        ? df.LayersSize
+        : images.reduce((sum, img) => sum + Math.max(0, Number(img.Size || 0) - Number(img.SharedSize || 0)), 0);
+
+    const containersBytes = containers.reduce(
+      (sum, c) => sum + Math.max(0, Number(c.SizeRw || 0)),
+      0,
+    );
+
+    const volumesBytes = volumes.reduce(
+      (sum, v) => sum + Math.max(0, Number(v?.UsageData?.Size || 0)),
+      0,
+    );
+
+    const buildCacheBytes = buildCache.reduce(
+      (sum, b) => sum + Math.max(0, Number(b.Size || 0)),
+      0,
+    );
+
+    const reclaimableBuildCacheBytes = buildCache
+      .filter((b) => !b.InUse)
+      .reduce((sum, b) => sum + Math.max(0, Number(b.Size || 0)), 0);
+
+    const total = imagesBytes + containersBytes + volumesBytes + buildCacheBytes;
+
+    return {
+      available: true,
+      total,
+      images: imagesBytes,
+      imagesCount: images.length,
+      containers: containersBytes,
+      containersCount: containers.length,
+      volumes: volumesBytes,
+      volumesCount: volumes.length,
+      buildCache: buildCacheBytes,
+      reclaimableBuildCache: reclaimableBuildCacheBytes,
+    };
+  } catch {
+    return {
+      available: false,
+      total: 0,
+      images: 0,
+      imagesCount: 0,
+      containers: 0,
+      containersCount: 0,
+      volumes: 0,
+      volumesCount: 0,
+      buildCache: 0,
+      reclaimableBuildCache: 0,
+    };
+  }
+};
 
 const getOverview = async () => {
-  const projects = await getStorageCategorySize(storage.projects);
-
-  const git = await getStorageCategorySize(storage.git);
-
-  const cloud = await getStorageCategorySize(storage.cloud);
-
-  const backups = await getStorageCategorySize(storage.backups);
-  const stats = await fs.statfs(storage.projects);
+  const [projects, git, cloud, backups, published, temp, logs, stats, dockerUsage] =
+    await Promise.all([
+      getStorageCategorySize(storage.projects),
+      getStorageCategorySize(storage.git),
+      getStorageCategorySize(storage.cloud),
+      getStorageCategorySize(storage.backups),
+      getStorageCategorySize(storage.published),
+      getStorageCategorySize(storage.temp),
+      getStorageCategorySize(storage.logs),
+      fs.statfs(storage.projects).catch(() =>
+        fs.statfs(storage.STORAGE_ROOT).catch(() => fs.statfs(process.cwd())),
+      ),
+      getDockerDiskUsage(),
+    ]);
 
   const totalDisk = stats.blocks * stats.bsize;
-
   const freeDisk = stats.bavail * stats.bsize;
-
   const usedDisk = totalDisk - freeDisk;
+
+  const internal = published + temp + logs;
+  const accounted =
+    projects + git + cloud + backups + internal + dockerUsage.total;
+  const systemOther = Math.max(0, usedDisk - accounted);
+
   return {
     totalDisk,
     usedDisk,
@@ -32,6 +107,12 @@ const getOverview = async () => {
     git,
     cloud,
     backups,
+    published,
+    temp,
+    logs,
+    internal,
+    docker: dockerUsage,
+    systemOther,
   };
 };
 

@@ -13,6 +13,12 @@ services:
     networks:
       - echo-network
 
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "3"
+
   backend:
     build:
       context: .
@@ -43,6 +49,12 @@ services:
     networks:
       - echo-network
 
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "3"
+
   router:
     build:
       context: .
@@ -71,6 +83,12 @@ services:
     networks:
       - echo-network
 
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "3"
+
   frontend:
     build:
       context: .
@@ -92,6 +110,12 @@ services:
 
     networks:
       - echo-network
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "3"
 
 volumes:
   postgres_data:
