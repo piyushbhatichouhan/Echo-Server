@@ -3,13 +3,15 @@ import "./projecttabs.css";
 export default function ProjectTabs({ activeTab, onTabChange }) {
   const tabs = [
     { id: "overview", label: "Overview" },
-    { id: "analytics", label: "Analytics" },
-    { id: "files", label: "Files" },
+     { id: "deployments", label: "Deployments & Git" },
+      { id: "files", label: "Files" },
+      { id: "environment", label: "Environment" },
+   { id: "databases", label: "Databases" },
     { id: "domains", label: "Domains & SSL" },
-    { id: "environment", label: "Environment" },
-    { id: "databases", label: "Databases" },
+    
+    
     { id: "terminal", label: "Terminal" },
-    { id: "deployments", label: "Deployments & Git" },
+    { id: "analytics", label: "Analytics" },
     { id: "settings", label: "Settings" },
   ];
 
