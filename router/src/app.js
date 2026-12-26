@@ -3,7 +3,7 @@ const routerService = require("./router.service");
 const proxyService = require("./proxy.service");
 
 const app = express();
-app.use(express.json());
+app.disable("x-powered-by");
 
 // -----------------------------------------------------------------------------
 // System Health and Internal Administration Endpoints
@@ -23,7 +23,7 @@ app.post("/_cache/clear", (req, res) => {
   res.json({ success: true, message: "Router cache cleared." });
 });
 
-app.post("/_cache/invalidate", (req, res) => {
+app.post("/_cache/invalidate", express.json(), (req, res) => {
   const { hostname } = req.body || {};
   if (hostname) {
     routerService.invalidateHostname(hostname);

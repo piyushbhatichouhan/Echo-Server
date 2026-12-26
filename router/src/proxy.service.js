@@ -5,8 +5,8 @@ const { pool } = require("./config/database");
 const proxy = httpProxy.createProxyServer({
   ws: true,
   xfwd: true,
-  timeout: Number(process.env.ROUTER_TIMEOUT_MS) || 30000,
-  proxyTimeout: Number(process.env.ROUTER_PROXY_TIMEOUT_MS) || 30000,
+  timeout: Number(process.env.ROUTER_TIMEOUT_MS) || 120000,
+  proxyTimeout: Number(process.env.ROUTER_PROXY_TIMEOUT_MS) || 120000,
 });
 
 // Anonymize IP via SHA-256 (first 16 chars)
@@ -202,6 +202,24 @@ const resolveTarget = (deployment) => {
   return candidates[0];
 };
 
+const RETRYABLE_CONNECT_CODES = new Set([
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "EHOSTUNREACH",
+  "EAI_AGAIN",
+]);
+
+const buildForwardHeaders = (req) => ({
+  "X-Forwarded-Host": req.headers.host || "",
+  "X-Forwarded-Proto":
+    req.headers["x-forwarded-proto"] ||
+    (req.socket?.encrypted ? "https" : "http"),
+  "X-Real-IP":
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    "127.0.0.1",
+});
+
 const proxyRequest = (req, res, deployment, projectInfo = null) => {
   const startHrTime = process.hrtime();
   const initialBytesWritten = res.socket?.bytesWritten || 0;
@@ -211,6 +229,7 @@ const proxyRequest = (req, res, deployment, projectInfo = null) => {
   });
 
   const candidates = resolveCandidateTargets(deployment);
+  const headers = buildForwardHeaders(req);
   let candidateIndex = 0;
 
   const tryProxy = (target) => {
@@ -221,20 +240,17 @@ const proxyRequest = (req, res, deployment, projectInfo = null) => {
         target,
         changeOrigin: true,
         xfwd: true,
-        headers: {
-          "X-Forwarded-Host": req.headers.host || "",
-          "X-Forwarded-Proto":
-            req.headers["x-forwarded-proto"] ||
-            (req.socket?.encrypted ? "https" : "http"),
-          "X-Real-IP":
-            req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-            req.socket?.remoteAddress ||
-            "127.0.0.1",
-        },
+        headers,
       },
       (err) => {
         candidateIndex++;
-        if (candidateIndex < candidates.length && !res.headersSent) {
+        const canRetry =
+          candidateIndex < candidates.length &&
+          !res.headersSent &&
+          !req.readableEnded &&
+          RETRYABLE_CONNECT_CODES.has(err?.code);
+
+        if (canRetry) {
           console.warn(
             `[Proxy Notice] Upstream ${target} unreachable (${err.code || err.message}). Retrying fallback ${candidates[candidateIndex]}...`
           );
@@ -249,14 +265,40 @@ const proxyRequest = (req, res, deployment, projectInfo = null) => {
   tryProxy(candidates[0]);
 };
 
-const proxyWebSocket = (req, socket, head, deployment, projectInfo = null) => {
-  const target = resolveTarget(deployment);
+const proxyWebSocket = (req, socket, head, deployment, _projectInfo = null) => {
+  const candidates = resolveCandidateTargets(deployment);
+  const headers = buildForwardHeaders(req);
+  let candidateIndex = 0;
 
-  proxy.ws(req, socket, head, {
-    target,
-    changeOrigin: true,
-    xfwd: true,
-  });
+  socket.on("error", () => {});
+
+  const tryWs = (target) => {
+    proxy.ws(
+      req,
+      socket,
+      head,
+      {
+        target,
+        changeOrigin: true,
+        xfwd: true,
+        headers,
+      },
+      (err) => {
+        candidateIndex++;
+        if (
+          candidateIndex < candidates.length &&
+          !socket.destroyed &&
+          RETRYABLE_CONNECT_CODES.has(err?.code)
+        ) {
+          tryWs(candidates[candidateIndex]);
+        } else if (!socket.destroyed) {
+          socket.destroy();
+        }
+      },
+    );
+  };
+
+  tryWs(candidates[0]);
 };
 
 module.exports = {
