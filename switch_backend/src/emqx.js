@@ -16,6 +16,8 @@ export async function publishEmqxCommand(env, topic, payloadObject, fetchImpl = 
       Authorization: authHeader,
       'Content-Type': 'application/json',
     },
+
+    
     body: JSON.stringify({
       topic,
       qos: 1,
