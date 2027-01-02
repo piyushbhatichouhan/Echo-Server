@@ -1,6 +1,7 @@
 name = "echo-switch-backend"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
+keep_vars = true
 
 [vars]
 EMQX_API_URL = "https://j19e5694.aka.ap-southeast-1.emqxsl.com:8443/api/v5"
