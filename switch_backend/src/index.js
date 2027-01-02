@@ -10,6 +10,8 @@ const VALID_COMMANDS = new Set([
   'REQUEST_STATUS',
 ]);
 
+
+
 function corsHeaders(env) {
   return {
     'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*',
