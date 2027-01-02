@@ -9,6 +9,8 @@ export function constantTimeEqual(a, b) {
   if (bytesA.length !== bytesB.length) {
     return false;
   }
+
+  
   let diff = 0;
   for (let i = 0; i < bytesA.length; i += 1) {
     diff |= bytesA[i] ^ bytesB[i];
