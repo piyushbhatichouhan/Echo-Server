@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-01-01"
 
 [vars]
-EMQX_API_URL = "https://your-deployment.emqxsl.com:8443/api/v5"
+EMQX_API_URL = "https://j19e5694.aka.ap-southeast-1.emqxsl.com:8443/api/v5"
 MQTT_TOPIC_PREFIX = "echo/switch"
 ALLOWED_ORIGIN = "*"
 
@@ -13,6 +13,6 @@ ALLOWED_ORIGIN = "*"
 [[d1_databases]]
 binding = "DB"
 database_name = "echo-switch-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "30606790-0744-4a3d-8b01-714506708ddd"
 migrations_dir = "migrations"
 
