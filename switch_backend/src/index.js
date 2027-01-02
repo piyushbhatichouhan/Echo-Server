@@ -12,6 +12,8 @@ const VALID_COMMANDS = new Set([
 
 
 
+
+
 function corsHeaders(env) {
   return {
     'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*',
