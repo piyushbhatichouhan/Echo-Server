@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local `wrangler dev` testing.
+# In production, set these via `npx wrangler secret put <NAME>`.
+
+WEBHOOK_SECRET=replace-with-long-random-webhook-secret
+DASHBOARD_PASSWORD=replace-with-strong-dashboard-password
+AUTH_SECRET=replace-with-long-random-jwt-signing-secret
+EMQX_APP_ID=your-emqx-app-id
+EMQX_APP_SECRET=your-emqx-app-secret
+
