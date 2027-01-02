@@ -4,20 +4,45 @@
 
 #if __has_include("secrets.h")
 #include "secrets.h"
-#else
+#endif
+
+#ifndef WIFI_SSID
 #define WIFI_SSID ""
+#endif
+#ifndef WIFI_PASSWORD
 #define WIFI_PASSWORD ""
+#endif
+#ifndef MQTT_ENABLED
 #define MQTT_ENABLED false
+#endif
+#ifndef MQTT_HOST
 #define MQTT_HOST ""
+#endif
+#ifndef MQTT_PORT
 #define MQTT_PORT 8883
+#endif
+#ifndef MQTT_USER
 #define MQTT_USER ""
+#endif
+#ifndef MQTT_PASS
 #define MQTT_PASS ""
+#endif
+#ifndef MQTT_CLIENT_ID
 #define MQTT_CLIENT_ID "echo-pc-switch-01"
+#endif
+#ifndef MQTT_TOPIC_PREFIX
 #define MQTT_TOPIC_PREFIX "echo/switch"
+#endif
+#ifndef MQTT_TLS_INSECURE
 #define MQTT_TLS_INSECURE true
-static const char MQTT_ROOT_CA[] PROGMEM = "";
+#endif
+#ifndef OTA_ENABLED
 #define OTA_ENABLED false
+#endif
+#ifndef OTA_HOSTNAME
 #define OTA_HOSTNAME "echo-pc-switch"
+#endif
+#ifndef OTA_PASSWORD
 #define OTA_PASSWORD ""
 #endif
 

@@ -17,7 +17,7 @@ export async function publishEmqxCommand(env, topic, payloadObject, fetchImpl = 
       'Content-Type': 'application/json',
     },
 
-    
+
     body: JSON.stringify({
       topic,
       qos: 1,
@@ -26,6 +26,8 @@ export async function publishEmqxCommand(env, topic, payloadObject, fetchImpl = 
     }),
   });
 
+
+  
   const text = await response.text();
   let parsed = null;
   try {

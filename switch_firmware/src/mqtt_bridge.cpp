@@ -161,11 +161,11 @@ void mqttBridgeInit(CommandHandler handler) {
 
   // Keep BearSSL memory footprint small so ESP8266 never runs out of heap.
   tlsClient.setBufferSizes(1024, 1024);
-  if (MQTT_TLS_INSECURE) {
-    tlsClient.setInsecure();
-  } else {
-    tlsClient.setTrustAnchors(new BearSSL::X509List(MQTT_ROOT_CA));
-  }
+#if MQTT_TLS_INSECURE
+  tlsClient.setInsecure();
+#else
+  tlsClient.setTrustAnchors(new BearSSL::X509List(MQTT_ROOT_CA));
+#endif
 
   mqttClient.setServer(MQTT_HOST, MQTT_PORT);
   mqttClient.setBufferSize(512);
